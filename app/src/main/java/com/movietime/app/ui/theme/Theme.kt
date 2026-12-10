@@ -109,11 +109,12 @@ fun appTypography(fontFamily: FontFamily?): androidx.compose.material3.Typograph
     )
 }
 
-// Dark cinematic scheme: near-black background, dark gray surfaces, vivid red primary.
+// Dark scheme: near-black background, dark gray surfaces, teal primary
+// (a bright teal so it stays readable on the near-black background).
 private val DarkColorScheme = darkColorScheme(
-    primary = MovieTimeRed,
-    secondary = MovieTimeRedLight,
-    tertiary = MovieTimeRedDark,
+    primary = MovieTimeTealLight,
+    secondary = MovieTimeTeal,
+    tertiary = MovieTimeTealDark,
     background = MovieTimeDarkBackground,
     surface = MovieTimeDarkSurface,
     surfaceVariant = MovieTimeDarkSurfaceVariant,
@@ -125,12 +126,12 @@ private val DarkColorScheme = darkColorScheme(
     onSurfaceVariant = MovieTimeDarkOnSurfaceVariant
 )
 
-// Bright sky-light scheme: white background, light gray-blue surfaces,
-// dark navy text, sky blue primary — matches the "روشن آسمانی" mockup.
+// Bright white-teal scheme: white background, light gray-blue surfaces,
+// dark navy text, teal primary — matches the "سفید و فیروزه‌ای" mockup.
 private val LightColorScheme = lightColorScheme(
-    primary = MovieTimeSky,
-    secondary = MovieTimeSkyDark,
-    tertiary = MovieTimeSkyLight,
+    primary = MovieTimeTeal,
+    secondary = MovieTimeTealDark,
+    tertiary = MovieTimeTealLight,
     background = MovieTimeLightBackground,
     surface = MovieTimeLightSurface,
     surfaceVariant = MovieTimeLightSurfaceVariant,
@@ -159,17 +160,17 @@ fun MovieTimeTheme(
     val fontFamily = FontManager.loadFontFamily(context, fontSettings.fontType)
 
     // The user can pick a custom accent color in Settings; it replaces
-    // the default primary while the cinematic near-black (dark) / white
-    // (light) backgrounds stay. Dynamic (wallpaper) colors are
-    // deliberately not used so MovieTime always keeps its own identity:
-    // red in dark mode, sky blue in light mode.
+    // the default primary while the near-black (dark) / white (light)
+    // backgrounds stay. Dynamic (wallpaper) colors are deliberately not
+    // used so MovieTime always keeps its own identity: teal in both modes.
     //
-    // The saved accent is the old red default for installs from before
-    // the sky-light theme: treat that red as "no custom accent" too, so
-    // the light theme turns sky blue for those users as well. Anyone who
+    // The saved accent is the old red default (or the old sky blue) for
+    // installs from before the white-teal theme: treat both as "no custom
+    // accent", so those users get the teal theme as well. Anyone who
     // picked a different color in Settings keeps that color.
     val hasCustomAccent = themeSettings.primaryColor != defaultPrimaryColor &&
-        themeSettings.primaryColor != MovieTimeRed
+        themeSettings.primaryColor != MovieTimeRed &&
+        themeSettings.primaryColor != MovieTimeSky
     val colorScheme = if (hasCustomAccent) {
         if (darkTheme) {
             darkColorScheme(

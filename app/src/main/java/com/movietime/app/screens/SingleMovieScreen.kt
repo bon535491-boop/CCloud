@@ -137,6 +137,8 @@ fun MovieDetailsContent(
     val layoutDirection = LocalLayoutDirection.current
     var selectedSource by remember { mutableStateOf<Source?>(null) }
     var showSourceDialog by remember { mutableStateOf(false) }
+    val ratingLabel = stringResource(R.string.rating)
+    val playLabel = stringResource(R.string.play)
     
     // Source selection dialog
     if (showSourceDialog && selectedSource != null) {
@@ -202,23 +204,56 @@ fun MovieDetailsContent(
                     .padding(16.dp),
                 verticalAlignment = Alignment.Bottom
             ) {
-                // Foreground movie poster: tap opens it full-screen
+                // Foreground movie poster: tap opens it full-screen.
+                // A dark rating badge sits on its visual top-left corner
+                // (TopEnd in RTL), like the mockup's detail screen.
                 var showFullScreenImage by remember { mutableStateOf(false) }
 
-                Image(
-                    painter = rememberAsyncImagePainter(
-                        ImageRequest.Builder(LocalContext.current)
-                            .data(movie.image)
-                            .crossfade(true)
-                            .build()
-                    ),
-                    contentDescription = movie.title,
-                    modifier = Modifier
-                        .height(200.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable { showFullScreenImage = true },
-                    contentScale = ContentScale.Fit
-                )
+                Box {
+                    Image(
+                        painter = rememberAsyncImagePainter(
+                            ImageRequest.Builder(LocalContext.current)
+                                .data(movie.image)
+                                .crossfade(true)
+                                .build()
+                        ),
+                        contentDescription = movie.title,
+                        modifier = Modifier
+                            .height(200.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { showFullScreenImage = true },
+                        contentScale = ContentScale.Fit
+                    )
+
+                    Card(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(6.dp),
+                        shape = RoundedCornerShape(50.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = Color.Black.copy(alpha = 0.7f)
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Star,
+                                contentDescription = ratingLabel,
+                                tint = Color.Yellow,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = String.format("%.1f", movie.imdb),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color.White,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
+                }
 
                 // Full-screen poster viewer (tap anywhere or back to close)
                 if (showFullScreenImage) {
@@ -243,15 +278,20 @@ fun MovieDetailsContent(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     
-                    // Country and year
+                    // Country, year and duration (when available)
                     val countryText = if (movie.country.isNotEmpty()) {
                         "${movie.country.joinToString(", ") { it.title }} (${movie.year})"
                     } else {
                         "(${movie.year})"
                     }
-                    
+                    val metaText = if (!movie.duration.isNullOrBlank()) {
+                        "$countryText • ${movie.duration}"
+                    } else {
+                        countryText
+                    }
+
                     Text(
-                        text = countryText,
+                        text = metaText,
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -383,6 +423,38 @@ fun MovieDetailsContent(
             }
         }
         
+        // Full-width play button, like the mockup: one source plays
+        // directly, several sources open the quality dialog.
+        if (movie.sources.isNotEmpty()) {
+            Button(
+                onClick = {
+                    if (movie.sources.size == 1) {
+                        onPlayClick(movie.sources[0])
+                    } else {
+                        selectedSource = movie.sources[0]
+                        showSourceDialog = true
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, top = 16.dp, end = 16.dp),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                MovieTimeLogo(
+                    size = 24.dp,
+                    cornerRadius = 6.dp,
+                    contentDescription = playLabel
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = playLabel,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+            }
+        }
+
         // Genres
         if (movie.genres.isNotEmpty()) {
             Text(
@@ -437,7 +509,7 @@ fun MovieDetailsContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = stringResource(R.string.description),
+                text = stringResource(R.string.story_summary),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface

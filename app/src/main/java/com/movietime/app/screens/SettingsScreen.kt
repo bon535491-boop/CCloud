@@ -263,6 +263,17 @@ fun SettingsScreen(
             }
         }
         
+        // Section header, like the mockup: "تنظیمات اپلیکیشن"
+        item {
+            Text(
+                text = stringResource(R.string.app_settings_section),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(bottom = 4.dp)
+            )
+        }
+
         // Theme Settings Card
         item {
             var isExpanded by remember { mutableStateOf(false) }
@@ -852,6 +863,17 @@ fun SettingsScreen(
             }
         }
         
+        // Section header, like the mockup: "پشتیبانی و راهنما"
+        item {
+            Text(
+                text = stringResource(R.string.support_section),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(bottom = 4.dp)
+            )
+        }
+
         // About Card
         item {
             val focusRequester = remember { FocusRequester() }

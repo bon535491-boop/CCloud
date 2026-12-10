@@ -22,13 +22,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,6 +49,7 @@ import coil.request.ImageRequest
 import com.movietime.app.R
 import com.movietime.app.components.MovieTimeLogo
 import com.movietime.app.data.model.Movie
+import com.movietime.app.data.model.Series
 import com.movietime.app.navigation.AppScreens
 import com.movietime.app.ui.home.HomeViewModel
 import com.movietime.app.utils.StorageUtils
@@ -67,17 +67,20 @@ fun HomeScreen(
     val suggestion = viewModel.suggestion
     val trendingMovies = viewModel.trendingMovies
     val actionMovies = viewModel.actionMovies
+    val newSeries = viewModel.newSeries
     val isLoading = viewModel.isLoading
     val errorMessage = viewModel.errorMessage
 
     val trendingTitle = stringResource(R.string.trending_this_week)
     val actionTitle = stringResource(R.string.action_movies)
+    val newSeriesTitle = stringResource(R.string.new_series)
+    val searchHint = stringResource(R.string.search_hint_home)
 
     when {
-        isLoading && suggestion == null && trendingMovies.isEmpty() && actionMovies.isEmpty() -> {
+        isLoading && suggestion == null && trendingMovies.isEmpty() && actionMovies.isEmpty() && newSeries.isEmpty() -> {
             LoadingScreen()
         }
-        errorMessage != null && suggestion == null && trendingMovies.isEmpty() && actionMovies.isEmpty() -> {
+        errorMessage != null && suggestion == null && trendingMovies.isEmpty() && actionMovies.isEmpty() && newSeries.isEmpty() -> {
             ErrorScreen(
                 errorMessage = errorMessage,
                 onRetry = { viewModel.retry() }
@@ -91,6 +94,20 @@ fun HomeScreen(
             ) {
                 item {
                     HomeHeader(navController = navController)
+                }
+
+                // Search bar, like the mockup: tapping it opens the
+                // search tab. It only looks like a text field; typing
+                // happens on the search screen itself.
+                item {
+                    HomeSearchBar(
+                        hint = searchHint,
+                        onClick = {
+                            navController?.navigate(AppScreens.Search.route) {
+                                launchSingleTop = true
+                            }
+                        }
+                    )
                 }
 
                 if (suggestion != null) {
@@ -131,6 +148,22 @@ fun HomeScreen(
                     }
                 }
 
+                if (newSeries.isNotEmpty()) {
+                    item {
+                        SectionHeader(
+                            title = newSeriesTitle,
+                            onViewAll = {
+                                navController?.navigate(AppScreens.Series.route) {
+                                    launchSingleTop = true
+                                }
+                            }
+                        )
+                    }
+                    item {
+                        SeriesPosterRow(series = newSeries, navController = navController)
+                    }
+                }
+
                 // Bottom breathing room above the bottom navigation.
                 item {
                     Spacer(modifier = Modifier.height(4.dp))
@@ -140,12 +173,52 @@ fun HomeScreen(
     }
 }
 
+// Search bar on top of the home screen, like the mockup: a light
+// surfaceVariant field with a search icon and a hint. It is a button
+// in practice — tapping it opens the search tab.
+@Composable
+private fun HomeSearchBar(hint: String, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Default.Search,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+            Text(
+                text = hint,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
 // Header: the MovieTime logo mark + bold primary "مووی‌تایم" on the
-// right (row start in RTL); bell and avatar on the left (row end).
+// right (row start in RTL); avatar circle on the left (row end), which
+// opens Settings. There are no notifications in the app (no push
+// service), so there is no bell here.
 @Composable
 private fun HomeHeader(navController: NavController?) {
     val appName = stringResource(R.string.app_name)
-    val notificationsLabel = stringResource(R.string.notifications)
     val settingsLabel = stringResource(R.string.settings)
 
     Row(
@@ -167,33 +240,21 @@ private fun HomeHeader(navController: NavController?) {
             )
         }
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            // Avatar first: in RTL it lands closer to the center, with
-            // the bell at the screen edge, like the mockup.
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .clickable { navController?.navigate(AppScreens.Settings.route) },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Person,
-                    contentDescription = settingsLabel,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(26.dp)
-                )
-            }
-            Spacer(modifier = Modifier.width(4.dp))
-            IconButton(onClick = { navController?.navigate(AppScreens.Notifications.route) }) {
-                Icon(
-                    imageVector = Icons.Default.Notifications,
-                    contentDescription = notificationsLabel,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(26.dp)
-                )
-            }
+        // Avatar on the left (row end in RTL); opens Settings.
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .clickable { navController?.navigate(AppScreens.Settings.route) },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.Person,
+                contentDescription = settingsLabel,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(26.dp)
+            )
         }
     }
 }
@@ -359,9 +420,109 @@ private fun PosterRow(movies: List<Movie>, navController: NavController?) {
     }
 }
 
-// One poster card: image with a dark rating badge at the visual
-// top-left corner (TopEnd in RTL) and the title at the bottom over a
-// dark gradient. Tapping opens the movie's detail screen.
+// Horizontally scrolling poster row for series, like the movie rows.
+@Composable
+private fun SeriesPosterRow(series: List<Series>, navController: NavController?) {
+    LazyRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(210.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        items(series, key = { item -> item.id }) { item ->
+            HomeSeriesPosterCard(series = item, navController = navController)
+        }
+    }
+}
+
+// One series poster card: same look as the movie poster card (dark
+// rating badge at the visual top-left corner, title at the bottom over
+// a dark gradient). Tapping opens the series' detail screen.
+@Composable
+private fun HomeSeriesPosterCard(series: Series, navController: NavController?) {
+    val context = LocalContext.current
+    val ratingLabel = stringResource(R.string.rating)
+
+    Box(
+        modifier = Modifier
+            .width(140.dp)
+            .height(210.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .clickable {
+                StorageUtils.saveSeriesToFile(context, series)
+                navController?.navigate("single_series/${series.id}")
+            }
+    ) {
+        Image(
+            painter = rememberAsyncImagePainter(
+                ImageRequest.Builder(LocalContext.current)
+                    .data(series.image)
+                    .crossfade(true)
+                    .build()
+            ),
+            contentDescription = series.title,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop
+        )
+
+        // Dark gradient so the title stays readable.
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Color.Transparent,
+                            Color.Black.copy(alpha = 0.75f)
+                        )
+                    )
+                )
+        )
+
+        // Rating badge: dark pill with a star, at the visual top-left
+        // corner of the poster (TopEnd in RTL), like the mockup.
+        Card(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(8.dp),
+            shape = RoundedCornerShape(50.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = Color.Black.copy(alpha = 0.7f)
+            )
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Star,
+                    contentDescription = ratingLabel,
+                    tint = Color.Yellow,
+                    modifier = Modifier.size(14.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = String.format("%.1f", series.imdb),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.White,
+                    fontWeight = FontWeight.Medium
+                )
+            }
+        }
+
+        Text(
+            text = series.title,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = Color.White,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(horizontal = 10.dp, vertical = 10.dp)
+        )
+    }
+}
 @Composable
 private fun HomePosterCard(movie: Movie, navController: NavController?) {
     val context = LocalContext.current

@@ -402,6 +402,8 @@ fun SeriesDetailsContent(
     var selectedSeasonIndex by remember { mutableStateOf(0) }
     var showEpisodeImageDialog by remember { mutableStateOf(false) }
     var episodeImageUrl by remember { mutableStateOf("") }
+    val ratingLabel = stringResource(R.string.rating)
+    val playLabel = stringResource(R.string.play)
     
     LazyColumn(
         modifier = modifier
@@ -450,23 +452,57 @@ fun SeriesDetailsContent(
                         .padding(16.dp),
                     verticalAlignment = Alignment.Bottom
                 ) {
-                    // Foreground series poster: tap opens it full-screen
+                    // Foreground series poster: tap opens it full-screen.
+                    // A dark rating badge sits on its visual top-left
+                    // corner (TopEnd in RTL), like the mockup's detail
+                    // screen.
                     var showFullScreenImage by remember { mutableStateOf(false) }
 
-                    Image(
-                        painter = rememberAsyncImagePainter(
-                            ImageRequest.Builder(LocalContext.current)
-                                .data(series.image)
-                                .crossfade(true)
-                                .build()
-                        ),
-                        contentDescription = series.title,
-                        modifier = Modifier
-                            .height(200.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable { showFullScreenImage = true },
-                        contentScale = ContentScale.Fit
-                    )
+                    Box {
+                        Image(
+                            painter = rememberAsyncImagePainter(
+                                ImageRequest.Builder(LocalContext.current)
+                                    .data(series.image)
+                                    .crossfade(true)
+                                    .build()
+                            ),
+                            contentDescription = series.title,
+                            modifier = Modifier
+                                .height(200.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable { showFullScreenImage = true },
+                            contentScale = ContentScale.Fit
+                        )
+
+                        Card(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(6.dp),
+                            shape = RoundedCornerShape(50.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = Color.Black.copy(alpha = 0.7f)
+                            )
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Star,
+                                    contentDescription = ratingLabel,
+                                    tint = Color.Yellow,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = String.format("%.1f", series.imdb),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
+                        }
+                    }
 
                     // Full-screen poster viewer (tap anywhere or back to close)
                     if (showFullScreenImage) {
@@ -491,15 +527,20 @@ fun SeriesDetailsContent(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         
-                        // Country and year
+                        // Country, year and duration (when available)
                         val countryText = if (series.country.isNotEmpty()) {
                             "${series.country.joinToString(", ") { it.title }} (${series.year})"
                         } else {
                             "(${series.year})"
                         }
-                        
+                        val metaText = if (!series.duration.isNullOrBlank()) {
+                            "$countryText • ${series.duration}"
+                        } else {
+                            countryText
+                        }
+
                         Text(
-                            text = countryText,
+                            text = metaText,
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -631,6 +672,36 @@ fun SeriesDetailsContent(
             }
         }
         
+        // Full-width play button, like the mockup: plays the first
+        // playable episode of the selected season.
+        item {
+            val firstEpisode = seasonsViewModel.seasons
+                .getOrNull(selectedSeasonIndex)?.episodes
+                ?.firstOrNull { it.sources.isNotEmpty() }
+            if (firstEpisode != null) {
+                Button(
+                    onClick = { onEpisodeClick(firstEpisode) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, top = 16.dp, end = 16.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    MovieTimeLogo(
+                        size = 24.dp,
+                        cornerRadius = 6.dp,
+                        contentDescription = playLabel
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = playLabel,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                }
+            }
+        }
+
         item {
             // Genres
             if (series.genres.isNotEmpty()) {
@@ -688,14 +759,14 @@ fun SeriesDetailsContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = stringResource(R.string.description),
+                    text = stringResource(R.string.story_summary),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
-        
+
         item {
             // Set layout direction to RTL for the description text
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {

@@ -143,7 +143,6 @@ fun MainScreen(
         currentRoute?.startsWith("country") == true -> AppScreens.Country
         currentRoute == "favorites" -> AppScreens.Favorites
         currentRoute == "about" -> AppScreens.About
-        currentRoute == "notifications" -> AppScreens.Notifications
         else -> AppScreens.screens.find { it.route == currentRoute } ?: AppScreens.Movies
     }
     

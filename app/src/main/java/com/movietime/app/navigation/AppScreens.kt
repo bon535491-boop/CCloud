@@ -7,7 +7,6 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Movie
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SmartToy
@@ -86,14 +85,6 @@ sealed class AppScreens(
         icon = Icons.Default.Favorite,
         showBottomBar = true,
         showSidebar = true
-    )
-
-    data object Notifications : AppScreens(
-        route = "notifications",
-        resourceId = R.string.notifications,
-        icon = Icons.Default.Notifications,
-        showBottomBar = false,
-        showSidebar = false
     )
 
     data object About : AppScreens(

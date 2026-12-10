@@ -12,7 +12,6 @@ import com.movietime.app.screens.AboutScreen
 import com.movietime.app.screens.AnimeScreen
 import com.movietime.app.screens.HomeScreen
 import com.movietime.app.screens.MoviesScreen
-import com.movietime.app.screens.NotificationsScreen
 import com.movietime.app.screens.SearchScreen
 import com.movietime.app.screens.SeriesScreen
 import com.movietime.app.screens.SettingsScreen
@@ -85,9 +84,6 @@ fun AppNavigation(
         
         composable(route = AppScreens.Home.route) {
             HomeScreen(viewModel = homeViewModel, navController = navController)
-        }
-        composable(route = AppScreens.Notifications.route) {
-            NotificationsScreen(navController = navController)
         }
         composable(route = AppScreens.Movies.route) {
             MoviesScreen(viewModel = moviesViewModel, navController = navController)

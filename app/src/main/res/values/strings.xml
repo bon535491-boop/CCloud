@@ -231,7 +231,9 @@
     <string name="trending_this_week">Trending this week</string>
     <string name="action_movies">Action movies</string>
     <string name="view_all">View all</string>
-    <string name="notifications">Notifications</string>
-    <string name="no_notifications">You have no notifications</string>
-    <string name="no_notifications_message">New movie and series notifications will appear here.</string>
+    <string name="search_hint_home">Search movies and series…</string>
+    <string name="new_series">New series</string>
+    <string name="story_summary">Story summary</string>
+    <string name="app_settings_section">App settings</string>
+    <string name="support_section">Support &amp; help</string>
 </resources>

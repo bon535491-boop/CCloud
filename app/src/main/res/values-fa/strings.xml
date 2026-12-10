@@ -231,7 +231,9 @@
     <string name="trending_this_week">ترند این هفته</string>
     <string name="action_movies">فیلم‌های اکشن</string>
     <string name="view_all">مشاهده همه</string>
-    <string name="notifications">اعلان‌ها</string>
-    <string name="no_notifications">اعلانی ندارید</string>
-    <string name="no_notifications_message">اعلان‌های فیلم‌ها و سریال‌های جدید اینجا نمایش داده می‌شوند.</string>
+    <string name="search_hint_home">جستجو در فیلم و سریال…</string>
+    <string name="new_series">سریال‌های جدید</string>
+    <string name="story_summary">خلاصه داستان</string>
+    <string name="app_settings_section">تنظیمات اپلیکیشن</string>
+    <string name="support_section">پشتیبانی و راهنما</string>
 </resources>

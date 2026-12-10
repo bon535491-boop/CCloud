@@ -7,8 +7,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.movietime.app.data.model.FilterType
 import com.movietime.app.data.model.Movie
+import com.movietime.app.data.model.Series
 import com.movietime.app.data.repository.GenreRepository
 import com.movietime.app.data.repository.MovieRepository
+import com.movietime.app.data.repository.SeriesRepository
 import com.movietime.app.utils.DailySuggestions
 import com.movietime.app.utils.LanguageUtils
 import kotlinx.coroutines.launch
@@ -20,6 +22,7 @@ import kotlinx.coroutines.launch
 class HomeViewModel : ViewModel() {
     private val repository = MovieRepository()
     private val genreRepository = GenreRepository()
+    private val seriesRepository = SeriesRepository()
 
     // Newest movie, shown in the "پیشنهاد امروز" card.
     var suggestion by mutableStateOf<Movie?>(null)
@@ -31,6 +34,10 @@ class HomeViewModel : ViewModel() {
 
     // Action-genre movies, shown in the "فیلم‌های اکشن" row.
     var actionMovies by mutableStateOf<List<Movie>>(emptyList())
+        private set
+
+    // Newest series, shown in the "سریال‌های جدید" row.
+    var newSeries by mutableStateOf<List<Series>>(emptyList())
         private set
 
     var isLoading by mutableStateOf(false)
@@ -67,10 +74,31 @@ class HomeViewModel : ViewModel() {
                 // Action: resolve the genre at runtime, fall back to the
                 // newest movies when no action genre is found.
                 actionMovies = loadActionMovies(newest)
+
+                // Newest series: the /year/ endpoint sorts by year
+                // descending, same as for movies.
+                newSeries = loadNewSeries()
             } catch (e: Exception) {
                 errorMessage = e.message
             } finally {
                 isLoading = false
+            }
+        }
+    }
+
+    private suspend fun loadNewSeries(): List<Series> {
+        return try {
+            seriesRepository.getSeries(0, 0, FilterType.BY_YEAR)
+                .filter { series -> LanguageUtils.shouldDisplayTitle(series.title) }
+                .take(10)
+        } catch (e: Exception) {
+            // Fall back to the default series list, like the grid loads it.
+            try {
+                seriesRepository.getSeries(0, 0, FilterType.DEFAULT)
+                    .filter { series -> LanguageUtils.shouldDisplayTitle(series.title) }
+                    .take(10)
+            } catch (e2: Exception) {
+                emptyList()
             }
         }
     }
