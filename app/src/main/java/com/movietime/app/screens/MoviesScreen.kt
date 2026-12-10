@@ -296,7 +296,7 @@ fun FeaturedHero(
     val context = LocalContext.current
     val playLabel = stringResource(R.string.play)
     val featuredLabel = stringResource(R.string.featured)
-    val newLabel = stringResource(R.string.new)
+    val newLabel = stringResource(R.string.badge_new)
     val ratingLabel = stringResource(R.string.rating)
 
     Box(
