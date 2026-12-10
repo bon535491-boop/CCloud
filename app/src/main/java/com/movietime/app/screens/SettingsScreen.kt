@@ -239,6 +239,7 @@ fun SettingsScreen(
                     Text(
                         text = stringResource(R.string.settings),
                         style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f)
                     )
                     
@@ -290,6 +291,7 @@ fun SettingsScreen(
                                 else -> false // Let default handling occur
                             }
                         },
+                    shape = RoundedCornerShape(16.dp),
                     elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
@@ -308,6 +310,7 @@ fun SettingsScreen(
                             Text(
                                 text = stringResource(R.string.theme_settings),
                                 style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
                                     .weight(1f)
@@ -432,6 +435,7 @@ fun SettingsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .focusable(),
+                    shape = RoundedCornerShape(16.dp),
                     elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
@@ -450,6 +454,7 @@ fun SettingsScreen(
                             Text(
                                 text = stringResource(R.string.language),
                                 style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
                                     .weight(1f)
@@ -520,6 +525,7 @@ fun SettingsScreen(
                                 else -> false // Let default handling occur
                             }
                         },
+                    shape = RoundedCornerShape(16.dp),
                     elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
@@ -538,6 +544,7 @@ fun SettingsScreen(
                             Text(
                                 text = stringResource(R.string.video_player_settings),
                                 style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
                                     .weight(1f)
@@ -692,6 +699,7 @@ fun SettingsScreen(
                                 else -> false // Let default handling occur
                             }
                         },
+                    shape = RoundedCornerShape(16.dp),
                     elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
@@ -710,6 +718,7 @@ fun SettingsScreen(
                             Text(
                                 text = stringResource(R.string.font_settings),
                                 style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
                                     .weight(1f)
@@ -789,6 +798,7 @@ fun SettingsScreen(
                                 else -> false // Let default handling occur
                             }
                         },
+                    shape = RoundedCornerShape(16.dp),
                     elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
@@ -807,6 +817,7 @@ fun SettingsScreen(
                             Text(
                                 text = stringResource(R.string.episodes_cache),
                                 style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
                                     .weight(1f)
@@ -869,6 +880,7 @@ fun SettingsScreen(
                                 else -> false // Let default handling occur
                             }
                         },
+                    shape = RoundedCornerShape(16.dp),
                     elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
@@ -887,6 +899,7 @@ fun SettingsScreen(
                             Text(
                                 text = stringResource(R.string.about),
                                 style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
                                     .weight(1f)
@@ -940,6 +953,7 @@ fun SettingsScreen(
                                 else -> false // Let default handling occur
                             }
                         },
+                    shape = RoundedCornerShape(16.dp),
                     elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
@@ -958,6 +972,7 @@ fun SettingsScreen(
                             Text(
                                 text = stringResource(R.string.reset_defaults),
                                 style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
                                     .weight(1f)
@@ -983,6 +998,7 @@ fun SettingsScreen(
     if (showResetDialog) {
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
+            shape = RoundedCornerShape(16.dp),
             title = {
                 Text(text = stringResource(R.string.reset_settings))
             },
@@ -1013,6 +1029,7 @@ fun SettingsScreen(
     if (showClearWatchedEpisodesDialog) {
         AlertDialog(
             onDismissRequest = { showClearWatchedEpisodesDialog = false },
+            shape = RoundedCornerShape(16.dp),
             title = {
                 Text(text = stringResource(R.string.clear_watched_episodes))
             },

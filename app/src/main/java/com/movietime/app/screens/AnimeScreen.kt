@@ -7,12 +7,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,13 +18,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.movietime.app.R
+import com.movietime.app.components.EmptyState
 import com.movietime.app.components.FilterTypeSelector
-import com.movietime.app.components.MovieTimeLogo
 import com.movietime.app.components.NetworkErrorScreen
 import com.movietime.app.ui.anime.AnimeViewModel
 
@@ -120,35 +116,14 @@ fun AnimeLoadingScreen() {
 
 @Composable
 fun AnimeNotAvailableScreen(onRetry: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        MovieTimeLogo(
-            size = 64.dp,
-            cornerRadius = 18.dp
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = stringResource(R.string.anime_not_available),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Button(onClick = onRetry) {
-            Icon(
-                imageVector = Icons.Default.Refresh,
-                contentDescription = stringResource(R.string.retry),
-                modifier = Modifier.size(16.dp)
-            )
-            Spacer(modifier = Modifier.size(8.dp))
-            Text(stringResource(R.string.retry))
-        }
-    }
+    EmptyState(
+        icon = Icons.Default.Tv,
+        title = stringResource(R.string.anime),
+        message = stringResource(R.string.anime_not_available),
+        modifier = Modifier.fillMaxSize(),
+        actionLabel = stringResource(R.string.retry),
+        onAction = onRetry
+    )
 }
 
 @Composable

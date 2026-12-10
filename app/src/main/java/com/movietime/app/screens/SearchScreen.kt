@@ -35,7 +35,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -71,6 +70,8 @@ import androidx.navigation.NavController
 import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
 import com.movietime.app.R
+import com.movietime.app.components.EmptyState
+import com.movietime.app.components.NetworkErrorScreen
 import com.movietime.app.data.model.Country
 import com.movietime.app.data.model.Poster
 import com.movietime.app.ui.search.SearchViewModel
@@ -215,33 +216,14 @@ fun SearchScreen(
                 }
             }
             viewModel.errorMessage != null -> {
-                Box(
+                // Shared designed error page: offline graphic + retry,
+                // like every other tab.
+                NetworkErrorScreen(
+                    errorMessage = viewModel.errorMessage,
+                    onRetry = { viewModel.triggerSearch() },
                     modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = stringResource(R.string.search_error, viewModel.errorMessage ?: ""),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = stringResource(R.string.try_again),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Button(
-                            onClick = { viewModel.triggerSearch() },
-                            modifier = Modifier.padding(16.dp)
-                        ) {
-                            Text(stringResource(R.string.retry))
-                        }
-                    }
-                }
+                    titleRes = R.string.failed_load_content
+                )
             }
             viewModel.searchResults.isNotEmpty() -> {
                 SearchResultsGrid(
@@ -252,46 +234,21 @@ fun SearchScreen(
             }
             // Only show "No results found" after a search has been performed
             viewModel.hasSearched && viewModel.searchQuery.isNotEmpty() && !viewModel.isLoading -> {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = stringResource(R.string.no_results),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                EmptyState(
+                    icon = Icons.Default.Search,
+                    title = stringResource(R.string.no_results),
+                    message = stringResource(R.string.no_results_message),
+                    modifier = Modifier.fillMaxSize()
+                )
             }
             else -> {
                 // Initial state - show search instructions
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = stringResource(R.string.search),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(48.dp)
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = stringResource(R.string.search_title),
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = stringResource(R.string.search_hint_empty),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
+                EmptyState(
+                    icon = Icons.Default.Search,
+                    title = stringResource(R.string.search_title),
+                    message = stringResource(R.string.search_hint_empty),
+                    modifier = Modifier.fillMaxSize()
+                )
             }
         }
     }
@@ -381,9 +338,9 @@ fun PosterItem(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .height(310.dp) // Fixed height for all cards
+            .height(330.dp) // Fixed height for all cards
             .clickable { onClick() },
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant,

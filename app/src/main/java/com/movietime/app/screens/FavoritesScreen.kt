@@ -74,6 +74,7 @@ import androidx.navigation.NavController
 import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
 import com.movietime.app.R
+import com.movietime.app.components.EmptyState
 import com.movietime.app.data.model.FavoriteGroup
 import com.movietime.app.data.model.FavoriteItem
 import com.movietime.app.navigation.AppScreens
@@ -108,6 +109,7 @@ fun FavoritesScreen(navController: NavController) {
     if (showDeleteAllDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteAllDialog = false },
+            shape = RoundedCornerShape(16.dp),
             title = { Text(stringResource(R.string.delete_all_favorites)) },
             text = { Text(stringResource(R.string.delete_all_favorites_confirm)) },
             confirmButton = {
@@ -139,6 +141,7 @@ fun FavoritesScreen(navController: NavController) {
         
         AlertDialog(
             onDismissRequest = { showCreateGroupDialog = false },
+            shape = RoundedCornerShape(16.dp),
             title = { Text(stringResource(R.string.create_playlist)) },
             text = {
                 OutlinedTextField(
@@ -245,6 +248,7 @@ fun FavoritesScreen(navController: NavController) {
     if (showRenameGroupDialog && groupToRename != null) {
         AlertDialog(
             onDismissRequest = { showRenameGroupDialog = false },
+            shape = RoundedCornerShape(16.dp),
             title = { Text(stringResource(R.string.rename_playlist)) },
             text = {
                 OutlinedTextField(
@@ -352,6 +356,7 @@ fun FavoritesScreen(navController: NavController) {
     if (showDeleteGroupDialog && groupToDelete != null) {
         AlertDialog(
             onDismissRequest = { showDeleteGroupDialog = false },
+            shape = RoundedCornerShape(16.dp),
             title = { Text(stringResource(R.string.delete_playlist)) },
             text = { 
                 Text(stringResource(R.string.delete_playlist_confirm, groupToDelete!!.name)) 
@@ -409,6 +414,7 @@ fun FavoritesScreen(navController: NavController) {
         
         AlertDialog(
             onDismissRequest = { showMoveToGroupDialog = false },
+            shape = RoundedCornerShape(16.dp),
             title = { Text(stringResource(R.string.select_playlists)) },
             text = {
                 LazyColumn {
@@ -505,6 +511,7 @@ fun FavoritesScreen(navController: NavController) {
                 Text(
                     text = selectedGroup?.name ?: stringResource(R.string.favorites),
                     style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
                 )
                 
@@ -557,6 +564,7 @@ fun FavoritesScreen(navController: NavController) {
                     .focusProperties {
                         down = favoritesCardFocusRequester
                     },
+                shape = RoundedCornerShape(16.dp),
                 elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
@@ -575,6 +583,7 @@ fun FavoritesScreen(navController: NavController) {
                         Text(
                             text = stringResource(R.string.playlists),
                             style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
                             modifier = Modifier
                                 .padding(start = 8.dp)
                                 .weight(1f)
@@ -618,19 +627,27 @@ fun FavoritesScreen(navController: NavController) {
                                                 else -> false // Let default handling occur
                                             }
                                         },
-                                    shape = RoundedCornerShape(16.dp),
+                                    shape = RoundedCornerShape(50.dp),
                                     elevation = CardDefaults.cardElevation(defaultElevation = if (selectedGroup?.id == group.id) 4.dp else 0.dp),
                                     colors = if (selectedGroup?.id == group.id) {
-                                        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+                                        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)
                                     } else {
-                                        CardDefaults.cardColors()
+                                        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                                     }
                                 ) {
                                     Row(
                                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text(text = group.name)
+                                        Text(
+                                            text = group.name,
+                                            color = if (selectedGroup?.id == group.id) {
+                                                MaterialTheme.colorScheme.onPrimary
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            },
+                                            fontWeight = FontWeight.Medium
+                                        )
                                         
                                         // Show menu icon for non-default groups
                                         if (!group.isDefault) {
@@ -641,6 +658,11 @@ fun FavoritesScreen(navController: NavController) {
                                                 Icon(
                                                     imageVector = Icons.Default.MoreVert,
                                                     contentDescription = stringResource(R.string.group_options),
+                                                    tint = if (selectedGroup?.id == group.id) {
+                                                        MaterialTheme.colorScheme.onPrimary
+                                                    } else {
+                                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                                    },
                                                     modifier = Modifier.size(16.dp)
                                                 )
                                             }
@@ -687,25 +709,14 @@ fun FavoritesScreen(navController: NavController) {
             exit = fadeOut(animationSpec = tween(500)) + slideOutVertically(animationSpec = tween(500))
         ) {
             if (favorites.isEmpty()) {
-                Box(
+                EmptyState(
+                    icon = Icons.Default.Favorite,
+                    title = stringResource(R.string.no_favorites),
+                    message = stringResource(R.string.no_favorites_message),
                     modifier = Modifier
                         .fillMaxSize()
-                        .weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Favorite,
-                            contentDescription = null,
-                            modifier = Modifier
-                                .size(48.dp)
-                                .padding(bottom = 16.dp)
-                        )
-                        Text(text = stringResource(R.string.no_favorites))
-                    }
-                }
+                        .weight(1f)
+                )
             } else {
                 // State variables for the confirmation dialog
                 var showRemoveFavoriteDialog by remember { mutableStateOf(false) }
@@ -715,6 +726,7 @@ fun FavoritesScreen(navController: NavController) {
                 if (showRemoveFavoriteDialog && favoriteToRemove != null) {
                     AlertDialog(
                         onDismissRequest = { showRemoveFavoriteDialog = false },
+                        shape = RoundedCornerShape(16.dp),
                         title = { Text(stringResource(R.string.remove_from_favorites)) },
                         text = { Text(stringResource(R.string.remove_from_favorites_confirm, favoriteToRemove!!.title)) },
                         confirmButton = {
@@ -829,7 +841,10 @@ fun FavoriteItemCard(
                 }
             },
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        shape = RoundedCornerShape(12.dp)
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        )
     ) {
         Row(
             modifier = Modifier
@@ -868,6 +883,7 @@ fun FavoriteItemCard(
                 // Show type and year
                 Text(
                     text = "${favorite.type.capitalize()} • ${favorite.year}",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
                 
@@ -880,7 +896,7 @@ fun FavoriteItemCard(
                         modifier = Modifier
                             .size(16.dp)
                             .padding(end = 4.dp),
-                        tint = androidx.compose.ui.graphics.Color.Red
+                        tint = MaterialTheme.colorScheme.primary
                     )
                     Text(
                         text = String.format("%.1f", favorite.imdb)

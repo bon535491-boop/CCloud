@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -76,6 +77,9 @@ import com.movietime.app.data.model.Series
 import com.movietime.app.data.model.Source
 import com.movietime.app.data.model.WatchedEpisode
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.Tv
+import com.movietime.app.components.EmptyState
 import com.movietime.app.ui.series.SeasonsViewModel
 import com.movietime.app.utils.DownloadUtils
 import com.movietime.app.utils.StorageUtils
@@ -233,6 +237,7 @@ fun SourceOptionsDialog(
     
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(16.dp),
         title = {
             Text(
                 text = stringResource(R.string.episode_title, episode.title),
@@ -327,6 +332,7 @@ fun DownloadMenu(
     if (sources.size > 1) {
         AlertDialog(
             onDismissRequest = onDismiss,
+            shape = RoundedCornerShape(16.dp),
             title = {
                 Text(
                     text = stringResource(R.string.select_quality_download),
@@ -354,10 +360,6 @@ fun DownloadMenu(
                             },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
-                            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                            ),
                             elevation = androidx.compose.material3.ButtonDefaults.elevatedButtonElevation()
                         ) {
                             Icon(
@@ -533,6 +535,10 @@ fun SeriesDetailsContent(
                     modifier = Modifier
                         .padding(16.dp)
                         .align(Alignment.TopStart)
+                        .background(
+                            MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                            CircleShape
+                        )
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -557,6 +563,7 @@ fun SeriesDetailsContent(
                 if (showRemoveFavoriteDialog) {
                     AlertDialog(
                         onDismissRequest = { showRemoveFavoriteDialog = false },
+                        shape = RoundedCornerShape(16.dp),
                         title = { Text(stringResource(R.string.remove_from_favorites)) },
                         text = { Text(stringResource(R.string.remove_series_from_favorites_confirm)) },
                         confirmButton = {
@@ -612,6 +619,10 @@ fun SeriesDetailsContent(
                     modifier = Modifier
                         .padding(16.dp)
                         .align(Alignment.TopEnd)
+                        .background(
+                            MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                            CircleShape
+                        )
                 ) {
                     Icon(
                         imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
@@ -629,7 +640,7 @@ fun SeriesDetailsContent(
                     text = stringResource(R.string.genres),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp)
                 )
                 
@@ -643,7 +654,7 @@ fun SeriesDetailsContent(
                     items(series.genres) { genre ->
                         Card(
                             colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.primaryContainer
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant
                             ),
                             shape = RoundedCornerShape(50.dp), // More rounded corners
                             modifier = Modifier
@@ -658,7 +669,7 @@ fun SeriesDetailsContent(
                                 Text(
                                     text = genre.title,
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontWeight = FontWeight.Medium,
                                     maxLines = 1
                                 )
@@ -682,7 +693,7 @@ fun SeriesDetailsContent(
                     text = stringResource(R.string.description),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
@@ -706,7 +717,7 @@ fun SeriesDetailsContent(
                     text = stringResource(R.string.seasons),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp)
                 )
             }
@@ -729,7 +740,7 @@ fun SeriesDetailsContent(
                                 else 
                                     MaterialTheme.colorScheme.surfaceVariant
                             ),
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(50.dp)
                         ) {
                             Box(
                                 contentAlignment = Alignment.Center,
@@ -759,30 +770,18 @@ fun SeriesDetailsContent(
                     text = stringResource(R.string.loading_seasons),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(16.dp)
                 )
             } else if (seasonsViewModel.errorMessage != null) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = stringResource(R.string.error_loading_seasons, seasonsViewModel.errorMessage ?: ""),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Button(
-                        onClick = { seasonsViewModel.loadSeasons(series.id) },
-                        modifier = Modifier.padding(16.dp)
-                    ) {
-                        Text(stringResource(R.string.retry))
-                    }
-                }
+                EmptyState(
+                    icon = Icons.Default.ErrorOutline,
+                    title = stringResource(R.string.failed_load_series),
+                    message = seasonsViewModel.errorMessage ?: "",
+                    modifier = Modifier.fillMaxWidth(),
+                    actionLabel = stringResource(R.string.retry),
+                    onAction = { seasonsViewModel.loadSeasons(series.id) }
+                )
             } else if (seasonsViewModel.seasons.isNotEmpty()) {
                 val selectedSeason = seasonsViewModel.seasons[selectedSeasonIndex]
                 Column {
@@ -790,7 +789,7 @@ fun SeriesDetailsContent(
                         text = selectedSeason.title,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp)
                     )
                     
@@ -809,11 +808,11 @@ fun SeriesDetailsContent(
                     }
                 }
             } else {
-                Text(
-                    text = stringResource(R.string.no_seasons),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(16.dp)
+                EmptyState(
+                    icon = Icons.Default.Tv,
+                    title = stringResource(R.string.no_seasons),
+                    message = stringResource(R.string.no_seasons_message),
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
         }
@@ -836,7 +835,7 @@ fun EpisodeItem(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (isWatched) 

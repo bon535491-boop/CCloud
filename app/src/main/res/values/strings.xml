@@ -104,6 +104,7 @@
     <string name="search_error">Error: %1$s</string>
     <string name="try_again">Please try again</string>
     <string name="no_results">No results found</string>
+    <string name="no_results_message">Try a different keyword.</string>
     <string name="search_title">Search for movies and series</string>
     <string name="search_hint_empty">Enter a keyword to start searching</string>
     <string name="movie_type">Movie</string>
@@ -122,6 +123,7 @@
     <string name="select_playlists">Select Playlists</string>
     <string name="playlists">Playlists</string>
     <string name="no_favorites">No favorites yet</string>
+    <string name="no_favorites_message">Movies and series you save will appear here.</string>
     <string name="remove_from_favorites">Remove from Favorites</string>
     <string name="remove_movie_from_favorites_confirm">Are you sure you want to remove this movie from your favorites?</string>
     <string name="remove_series_from_favorites_confirm">Are you sure you want to remove this series from your favorites?</string>
@@ -149,6 +151,7 @@
     <string name="rating">Rating</string>
     <string name="seasons">Seasons</string>
     <string name="no_seasons">No seasons available</string>
+    <string name="no_seasons_message">This series has no seasons listed yet.</string>
     <string name="episode_title">Episode: %1$s</string>
     <string name="choose_quality_play">Choose quality to play</string>
     <string name="select_quality_download">Select Quality to Download</string>

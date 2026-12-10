@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -284,6 +285,10 @@ fun MovieDetailsContent(
                 modifier = Modifier
                     .padding(16.dp)
                     .align(Alignment.TopStart)
+                    .background(
+                        MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                        CircleShape
+                    )
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -308,6 +313,7 @@ fun MovieDetailsContent(
             if (showRemoveFavoriteDialog) {
                 AlertDialog(
                     onDismissRequest = { showRemoveFavoriteDialog = false },
+                    shape = RoundedCornerShape(16.dp),
                     title = { Text(stringResource(R.string.remove_from_favorites)) },
                     text = { Text(stringResource(R.string.remove_movie_from_favorites_confirm)) },
                     confirmButton = {
@@ -364,6 +370,10 @@ fun MovieDetailsContent(
                 modifier = Modifier
                     .padding(16.dp)
                     .align(Alignment.TopEnd)
+                    .background(
+                        MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                        CircleShape
+                    )
             ) {
                 Icon(
                     imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
@@ -379,7 +389,7 @@ fun MovieDetailsContent(
                 text = stringResource(R.string.genres),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp)
             )
             
@@ -393,7 +403,7 @@ fun MovieDetailsContent(
                 items(movie.genres) { genre ->
                     Card(
                         colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant
                         ),
                         shape = RoundedCornerShape(50.dp), // More rounded corners
                         modifier = Modifier
@@ -408,7 +418,7 @@ fun MovieDetailsContent(
                             Text(
                                 text = genre.title,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontWeight = FontWeight.Medium,
                                 maxLines = 1
                             )
@@ -430,7 +440,7 @@ fun MovieDetailsContent(
                 text = stringResource(R.string.description),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
         
@@ -450,7 +460,7 @@ fun MovieDetailsContent(
                 text = stringResource(R.string.available_qualities),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp)
             )
             
@@ -469,7 +479,7 @@ fun MovieDetailsContent(
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant
                         ),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(16.dp)
                     ) {
                         Row(
                             modifier = Modifier
@@ -525,6 +535,7 @@ fun SourceOptionsDialog(
     
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(16.dp),
         title = {
             Text(
                 text = source.quality,
@@ -563,10 +574,6 @@ fun SourceOptionsDialog(
                     onClick = { onPlay(source) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
-                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    ),
                     elevation = androidx.compose.material3.ButtonDefaults.elevatedButtonElevation()
                 ) {
                     MovieTimeLogo(

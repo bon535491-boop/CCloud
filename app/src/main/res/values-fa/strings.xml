@@ -104,6 +104,7 @@
     <string name="search_error">خطا: %1$s</string>
     <string name="try_again">لطفاً دوباره تلاش کنید</string>
     <string name="no_results">نتیجه‌ای پیدا نشد</string>
+    <string name="no_results_message">کلمهٔ دیگری را امتحان کنید.</string>
     <string name="search_title">جستجوی فیلم و سریال</string>
     <string name="search_hint_empty">یک کلمهٔ کلیدی برای شروع جستجو وارد کنید</string>
     <string name="movie_type">فیلم</string>
@@ -122,6 +123,7 @@
     <string name="select_playlists">انتخاب لیست‌های پخش</string>
     <string name="playlists">لیست‌های پخش</string>
     <string name="no_favorites">هنوز علاقه‌مندی‌ای ندارید</string>
+    <string name="no_favorites_message">فیلم‌ها و سریال‌هایی که ذخیره می‌کنید اینجا نمایش داده می‌شوند.</string>
     <string name="remove_from_favorites">حذف از علاقه‌مندی‌ها</string>
     <string name="remove_movie_from_favorites_confirm">مطمئن هستید که می‌خواهید این فیلم را از علاقه‌مندی‌ها حذف کنید؟</string>
     <string name="remove_series_from_favorites_confirm">مطمئن هستید که می‌خواهید این سریال را از علاقه‌مندی‌ها حذف کنید؟</string>
@@ -149,6 +151,7 @@
     <string name="rating">امتیاز</string>
     <string name="seasons">فصل‌ها</string>
     <string name="no_seasons">فصلی موجود نیست</string>
+    <string name="no_seasons_message">هنوز فصلی برای این سریال ثبت نشده است.</string>
     <string name="episode_title">قسمت: %1$s</string>
     <string name="choose_quality_play">کیفیت پخش را انتخاب کنید</string>
     <string name="select_quality_download">کیفیت دانلود را انتخاب کنید</string>
