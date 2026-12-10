@@ -1,6 +1,7 @@
 package com.pira.ccloud.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import com.pira.ccloud.R
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
@@ -61,6 +62,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -105,7 +107,7 @@ fun CountryScreen(
             IconButton(onClick = { navController?.popBackStack() }) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back"
+                    contentDescription = stringResource(R.string.back)
                 )
             }
             
@@ -123,7 +125,7 @@ fun CountryScreen(
                 IconButton(onClick = { filterMenuExpanded = true }) {
                     Icon(
                         imageVector = Icons.Default.FilterList,
-                        contentDescription = "Filter",
+                        contentDescription = stringResource(R.string.filter),
                         modifier = Modifier.size(24.dp)
                     )
                 }
@@ -133,21 +135,21 @@ fun CountryScreen(
                     onDismissRequest = { filterMenuExpanded = false }
                 ) {
                     DropdownMenuItem(
-                        text = { Text("Default") },
+                        text = { Text(stringResource(R.string.sort_default)) },
                         onClick = {
                             viewModel.selectFilterType(FilterType.DEFAULT)
                             filterMenuExpanded = false
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("By Year") },
+                        text = { Text(stringResource(R.string.sort_by_year)) },
                         onClick = {
                             viewModel.selectFilterType(FilterType.BY_YEAR)
                             filterMenuExpanded = false
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("By IMDB") },
+                        text = { Text(stringResource(R.string.sort_by_imdb)) },
                         onClick = {
                             viewModel.selectFilterType(FilterType.BY_IMDB)
                             filterMenuExpanded = false
@@ -168,8 +170,8 @@ fun CountryScreen(
                 Text(
                     text = when (selectedFilterType) {
                         FilterType.DEFAULT -> ""
-                        FilterType.BY_YEAR -> "Sorted by Year"
-                        FilterType.BY_IMDB -> "Sorted by IMDB"
+                        FilterType.BY_YEAR -> stringResource(R.string.sorted_by_year)
+                        FilterType.BY_IMDB -> stringResource(R.string.sorted_by_imdb)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary
@@ -216,7 +218,7 @@ fun CountryLoadingScreen() {
     ) {
         // Add a title while loading
         Text(
-            text = "Loading Content...",
+            text = stringResource(R.string.loading_content),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(16.dp),
@@ -515,7 +517,7 @@ fun CountryPosterItem(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Star,
-                            contentDescription = "Rating",
+                            contentDescription = stringResource(R.string.rating),
                             tint = Color.Yellow,
                             modifier = Modifier.size(16.dp)
                         )
@@ -547,7 +549,7 @@ fun CountryPosterItem(
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     ) {
                         Text(
-                            text = if (poster.isMovie()) "Movie" else "Series",
+                            text = if (poster.isMovie()) stringResource(R.string.movie_type) else stringResource(R.string.series_type),
                             style = MaterialTheme.typography.bodySmall,
                             color = if (poster.isMovie()) {
                                 MaterialTheme.colorScheme.onPrimary
@@ -613,7 +615,7 @@ fun CountryErrorScreen(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "Failed to load content",
+            text = stringResource(R.string.failed_load_content),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(bottom = 8.dp)
@@ -632,11 +634,11 @@ fun CountryErrorScreen(
         ) {
             Icon(
                 imageVector = Icons.Default.Refresh,
-                contentDescription = "Retry",
+                contentDescription = stringResource(R.string.retry),
                 modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Retry")
+            Text(stringResource(R.string.retry))
         }
     }
 }
@@ -663,7 +665,7 @@ fun CountryErrorItem(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Failed to load more content",
+                text = stringResource(R.string.failed_load_more_content),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onErrorContainer,
                 modifier = Modifier.padding(bottom = 8.dp)
@@ -685,11 +687,11 @@ fun CountryErrorItem(
             ) {
                 Icon(
                     imageVector = Icons.Default.Refresh,
-                    contentDescription = "Retry",
+                    contentDescription = stringResource(R.string.retry),
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Retry")
+                Text(stringResource(R.string.retry))
             }
         }
     }

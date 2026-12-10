@@ -1,6 +1,7 @@
 package com.pira.ccloud.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import com.pira.ccloud.R
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
@@ -56,6 +57,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -138,7 +140,7 @@ fun LoadingScreen() {
     ) {
         // Add a title while loading
         Text(
-            text = "Loading Movies...",
+            text = stringResource(R.string.loading_movies),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(16.dp),
@@ -432,7 +434,7 @@ fun MovieItem(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Star,
-                            contentDescription = "Rating",
+                            contentDescription = stringResource(R.string.rating),
                             tint = Color.Yellow,
                             modifier = Modifier.size(16.dp)
                         )
@@ -500,7 +502,7 @@ fun ErrorScreen(
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center
     ) {
         Text(
-            text = "Failed to load movies",
+            text = stringResource(R.string.failed_load_movies),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(bottom = 8.dp)
@@ -519,11 +521,11 @@ fun ErrorScreen(
         ) {
             Icon(
                 imageVector = Icons.Default.Refresh,
-                contentDescription = "Retry",
+                contentDescription = stringResource(R.string.retry),
                 modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Retry")
+            Text(stringResource(R.string.retry))
         }
     }
 }
@@ -550,7 +552,7 @@ fun ErrorItem(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Failed to load more movies",
+                text = stringResource(R.string.failed_load_more_movies),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onErrorContainer,
                 modifier = Modifier.padding(bottom = 8.dp)
@@ -572,11 +574,11 @@ fun ErrorItem(
             ) {
                 Icon(
                     imageVector = Icons.Default.Refresh,
-                    contentDescription = "Retry",
+                    contentDescription = stringResource(R.string.retry),
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Retry")
+                Text(stringResource(R.string.retry))
             }
         }
     }

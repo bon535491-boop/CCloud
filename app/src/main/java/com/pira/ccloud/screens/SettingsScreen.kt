@@ -1,5 +1,6 @@
 package com.pira.ccloud.screens
 
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
@@ -36,6 +37,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FormatColorFill
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.TextFields
@@ -79,6 +81,7 @@ import com.pira.ccloud.ui.theme.ThemeSettings
 import com.pira.ccloud.ui.theme.ThemeManager
 import com.pira.ccloud.ui.theme.colorOptions
 import com.pira.ccloud.ui.theme.defaultPrimaryColor
+import com.pira.ccloud.utils.LanguageManager
 import com.pira.ccloud.utils.StorageUtils
 import androidx.compose.foundation.layout.Arrangement.SpaceBetween
 import androidx.compose.foundation.layout.RowScope
@@ -109,7 +112,8 @@ data class GitHubRelease(
 fun SettingsScreen(
     onThemeSettingsChanged: (ThemeSettings) -> Unit = {},
     onFontSettingsChanged: (FontSettings) -> Unit = {}, // Add this parameter
-    navController: NavController? = null
+    navController: NavController? = null,
+    onLanguageChanged: (String) -> Unit = {}
 ) {
     val themeManager = ThemeManager(androidx.compose.ui.platform.LocalContext.current)
     var themeSettings by remember { mutableStateOf(themeManager.loadThemeSettings()) }
@@ -117,6 +121,7 @@ fun SettingsScreen(
     var subtitleSettings by remember { mutableStateOf(StorageUtils.loadSubtitleSettings(context)) }
     var videoPlayerSettings by remember { mutableStateOf(StorageUtils.loadVideoPlayerSettings(context)) }
     var fontSettings by remember { mutableStateOf(StorageUtils.loadFontSettings(context)) }
+    var language by remember { mutableStateOf(LanguageManager.loadLanguage(context)) }
     var showResetDialog by remember { mutableStateOf(false) }
     var showUpdateDialog by remember { mutableStateOf(false) }
     var showClearWatchedEpisodesDialog by remember { mutableStateOf(false) }
@@ -175,6 +180,22 @@ fun SettingsScreen(
         StorageUtils.saveFontSettings(context, newSettings)
         onFontSettingsChanged(newSettings) // Add this line to notify parent
     }
+
+    // Update language: only Persian ("fa") and English ("en") are offered.
+    // The choice is saved, then the activity is recreated so the new
+    // strings, font and layout direction take effect immediately.
+    fun updateLanguage(newLanguage: String) {
+        val code = if (newLanguage in LanguageManager.SUPPORTED_LANGUAGES) {
+            newLanguage
+        } else {
+            LanguageManager.DEFAULT_LANGUAGE
+        }
+        if (code == language) return
+        LanguageManager.saveLanguage(context, code)
+        language = code
+        onLanguageChanged(code)
+        (context as? Activity)?.recreate()
+    }
     
     // Reset all settings to defaults
     fun resetToDefaults() {
@@ -189,6 +210,8 @@ fun SettingsScreen(
         // Reset font settings to default as well
         val defaultFontSettings = FontSettings.DEFAULT
         updateFontSettings(defaultFontSettings)
+        // Reset language to the default (Persian) as well
+        updateLanguage(LanguageManager.DEFAULT_LANGUAGE)
     }
     
     // Calculate watched episodes cache size
@@ -211,10 +234,10 @@ fun SettingsScreen(
         try {
             StorageUtils.clearAllWatchedEpisodes(context)
             watchedEpisodesCacheSize = 0L
-            Toast.makeText(context, "Watched episodes cache cleared", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.watched_cleared), Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
             Log.e("SettingsScreen", "Error clearing watched episodes", e)
-            Toast.makeText(context, "Error clearing cache", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.error_clearing_cache), Toast.LENGTH_SHORT).show()
         }
     }
     
@@ -267,20 +290,20 @@ fun SettingsScreen(
                             latestVersionUrl = latestRelease.html_url
                             showUpdateDialog = true
                         } else {
-                            Toast.makeText(context, "App is up to date", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.getString(R.string.app_up_to_date), Toast.LENGTH_SHORT).show()
                         }
                     }
                 } else {
                     withContext(Dispatchers.Main) {
                         isCheckingUpdate = false
-                        Toast.makeText(context, "Unable to check for updates", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.unable_check_updates), Toast.LENGTH_SHORT).show()
                     }
                 }
             } catch (e: Exception) {
-                Log.e("SettingsScreen", "Error checking for updates", e)
+                Log.e("SettingsScreen", context.getString(R.string.error_checking_updates), e)
                 withContext(Dispatchers.Main) {
                     isCheckingUpdate = false
-                    Toast.makeText(context, "Error checking for updates", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.error_checking_updates), Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -322,7 +345,7 @@ fun SettingsScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Favorite,
-                                contentDescription = "Favorites",
+                                contentDescription = stringResource(R.string.favorites),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -375,7 +398,7 @@ fun SettingsScreen(
                                 modifier = Modifier.size(24.dp)
                             )
                             Text(
-                                text = "Theme Settings",
+                                text = stringResource(R.string.theme_settings),
                                 style = MaterialTheme.typography.titleLarge,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
@@ -383,7 +406,7 @@ fun SettingsScreen(
                             )
                             Icon(
                                 imageVector = if (isExpanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
-                                contentDescription = if (isExpanded) "Collapse" else "Expand",
+                                contentDescription = if (isExpanded) stringResource(R.string.collapse) else stringResource(R.string.expand),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -392,14 +415,14 @@ fun SettingsScreen(
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 // Theme Mode Section
                                 Text(
-                                    text = "Theme Mode",
+                                    text = stringResource(R.string.theme_mode),
                                     style = MaterialTheme.typography.titleMedium,
                                     modifier = Modifier.padding(bottom = 8.dp)
                                 )
                                 
                                 ThemeModeOption(
                                     mode = ThemeMode.LIGHT,
-                                    label = "Light",
+                                    label = stringResource(R.string.theme_light),
                                     isSelected = themeSettings.themeMode == ThemeMode.LIGHT,
                                     onSelect = { mode ->
                                         val newSettings = themeSettings.copy(themeMode = mode)
@@ -409,7 +432,7 @@ fun SettingsScreen(
                                 
                                 ThemeModeOption(
                                     mode = ThemeMode.DARK,
-                                    label = "Dark",
+                                    label = stringResource(R.string.theme_dark),
                                     isSelected = themeSettings.themeMode == ThemeMode.DARK,
                                     onSelect = { mode ->
                                         val newSettings = themeSettings.copy(themeMode = mode)
@@ -419,7 +442,7 @@ fun SettingsScreen(
                                 
                                 ThemeModeOption(
                                     mode = ThemeMode.SYSTEM,
-                                    label = "System Default",
+                                    label = stringResource(R.string.theme_system),
                                     isSelected = themeSettings.themeMode == ThemeMode.SYSTEM,
                                     onSelect = { mode ->
                                         val newSettings = themeSettings.copy(themeMode = mode)
@@ -431,7 +454,7 @@ fun SettingsScreen(
                                 
                                 // Primary Color Section
                                 Text(
-                                    text = "Primary Color",
+                                    text = stringResource(R.string.primary_color),
                                     style = MaterialTheme.typography.titleMedium,
                                     modifier = Modifier.padding(bottom = 12.dp)
                                 )
@@ -479,7 +502,7 @@ fun SettingsScreen(
                                                 val newSettings = themeSettings.copy(primaryColor = selectedColor)
                                                 updateThemeSettings(newSettings)
                                             },
-                                            label = "Default"
+                                            label = stringResource(R.string.color_default)
                                         )
                                     }
                                 }
@@ -490,6 +513,66 @@ fun SettingsScreen(
             }
         }
         
+        // Language Settings Card - only Persian and English are offered
+        item {
+            AnimatedVisibility(
+                visible = true,
+                enter = fadeIn(animationSpec = tween(500)) + slideInVertically(animationSpec = tween(500, delayMillis = 200)),
+                exit = fadeOut(animationSpec = tween(500)) + slideOutVertically(animationSpec = tween(500))
+            ) {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusable(),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Language,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(24.dp)
+                            )
+                            Text(
+                                text = stringResource(R.string.language),
+                                style = MaterialTheme.typography.titleLarge,
+                                modifier = Modifier
+                                    .padding(start = 8.dp)
+                                    .weight(1f)
+                            )
+                        }
+
+                        Text(
+                            text = stringResource(R.string.language_description),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+
+                        LanguageOption(
+                            languageCode = LanguageManager.PERSIAN,
+                            label = stringResource(R.string.language_persian),
+                            isSelected = language == LanguageManager.PERSIAN,
+                            onSelect = { code -> updateLanguage(code) }
+                        )
+
+                        LanguageOption(
+                            languageCode = LanguageManager.ENGLISH,
+                            label = stringResource(R.string.language_english),
+                            isSelected = language == LanguageManager.ENGLISH,
+                            onSelect = { code -> updateLanguage(code) }
+                        )
+                    }
+                }
+            }
+        }
+
         item {
             AnimatedVisibility(
                 visible = true,
@@ -499,7 +582,7 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(16.dp))
             }
         }
-        
+
         // Video Player Settings Card
         item {
             var isExpanded by remember { mutableStateOf(false) }
@@ -545,7 +628,7 @@ fun SettingsScreen(
                                 modifier = Modifier.size(24.dp)
                             )
                             Text(
-                                text = "Video Player Settings",
+                                text = stringResource(R.string.video_player_settings),
                                 style = MaterialTheme.typography.titleLarge,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
@@ -553,7 +636,7 @@ fun SettingsScreen(
                             )
                             Icon(
                                 imageVector = if (isExpanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
-                                contentDescription = if (isExpanded) "Collapse" else "Expand",
+                                contentDescription = if (isExpanded) stringResource(R.string.collapse) else stringResource(R.string.expand),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -561,7 +644,7 @@ fun SettingsScreen(
                         AnimatedVisibility(visible = isExpanded) {
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 Text(
-                                    text = "Seek Time: ${videoPlayerSettings.seekTimeSeconds} seconds",
+                                    text = stringResource(R.string.seek_time, videoPlayerSettings.seekTimeSeconds),
                                     style = MaterialTheme.typography.bodyLarge,
                                     modifier = Modifier.padding(bottom = 8.dp)
                                 )
@@ -597,14 +680,14 @@ fun SettingsScreen(
                                 
                                 // Subtitle Settings Section
                                 Text(
-                                    text = "Subtitle Settings",
+                                    text = stringResource(R.string.subtitle_settings),
                                     style = MaterialTheme.typography.titleMedium,
                                     modifier = Modifier.padding(bottom = 12.dp)
                                 )
                                 
                                 // Text color setting
                                 SubtitleColorSetting(
-                                    title = "Text Color",
+                                    title = stringResource(R.string.subtitle_text_color),
                                     currentColor = Color(subtitleSettings.textColor),
                                     onColorSelected = { color ->
                                         updateSubtitleSettings(subtitleSettings.copy(textColor = color.toArgb()))
@@ -616,7 +699,7 @@ fun SettingsScreen(
                                 
                                 // Border color setting (Background)
                                 SubtitleColorSetting(
-                                    title = "Background Color",
+                                    title = stringResource(R.string.subtitle_background_color),
                                     currentColor = Color(subtitleSettings.borderColor),
                                     onColorSelected = { color ->
                                         updateSubtitleSettings(subtitleSettings.copy(borderColor = color.toArgb()))
@@ -629,7 +712,7 @@ fun SettingsScreen(
                                 
                                 // Text size setting
                                 Text(
-                                    text = "Text Size: ${subtitleSettings.textSize.toInt()}sp",
+                                    text = stringResource(R.string.subtitle_text_size, subtitleSettings.textSize.toInt()),
                                     style = MaterialTheme.typography.bodyLarge,
                                     modifier = Modifier.padding(bottom = 8.dp)
                                 )
@@ -717,7 +800,7 @@ fun SettingsScreen(
                                 modifier = Modifier.size(24.dp)
                             )
                             Text(
-                                text = "Font Settings",
+                                text = stringResource(R.string.font_settings),
                                 style = MaterialTheme.typography.titleLarge,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
@@ -725,7 +808,7 @@ fun SettingsScreen(
                             )
                             Icon(
                                 imageVector = if (isExpanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
-                                contentDescription = if (isExpanded) "Collapse" else "Expand",
+                                contentDescription = if (isExpanded) stringResource(R.string.collapse) else stringResource(R.string.expand),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -733,14 +816,14 @@ fun SettingsScreen(
                         AnimatedVisibility(visible = isExpanded) {
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 Text(
-                                    text = "Select Font",
+                                    text = stringResource(R.string.select_font),
                                     style = MaterialTheme.typography.titleMedium,
                                     modifier = Modifier.padding(bottom = 12.dp)
                                 )
                                 
                                 FontOption(
                                     fontType = FontType.DEFAULT,
-                                    label = "System Default",
+                                    label = stringResource(R.string.font_system_default),
                                     isSelected = fontSettings.fontType == FontType.DEFAULT,
                                     onSelect = { fontType ->
                                         val newSettings = fontSettings.copy(fontType = fontType)
@@ -750,7 +833,7 @@ fun SettingsScreen(
                                 
                                 FontOption(
                                     fontType = FontType.VAZIRMATN,
-                                    label = "Vazirmatn",
+                                    label = stringResource(R.string.font_vazirmatn),
                                     isSelected = fontSettings.fontType == FontType.VAZIRMATN,
                                     onSelect = { fontType ->
                                         val newSettings = fontSettings.copy(fontType = fontType)
@@ -814,7 +897,7 @@ fun SettingsScreen(
                                 modifier = Modifier.size(24.dp)
                             )
                             Text(
-                                text = "Series Episodes Cache",
+                                text = stringResource(R.string.episodes_cache),
                                 style = MaterialTheme.typography.titleLarge,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
@@ -823,7 +906,7 @@ fun SettingsScreen(
                         }
                         
                         Text(
-                            text = "Cache size: ${if (watchedEpisodesCacheSize > 0) "${watchedEpisodesCacheSize} bytes" else "Empty"}",
+                            text = stringResource(R.string.cache_size, if (watchedEpisodesCacheSize > 0) "${watchedEpisodesCacheSize} bytes" else stringResource(R.string.cache_empty)),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -831,7 +914,7 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.height(4.dp))
                         
                         Text(
-                            text = "Tap to clear all watched episode marks",
+                            text = stringResource(R.string.tap_clear_watched),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -894,7 +977,7 @@ fun SettingsScreen(
                                 modifier = Modifier.size(24.dp)
                             )
                             Text(
-                                text = "About",
+                                text = stringResource(R.string.about),
                                 style = MaterialTheme.typography.titleLarge,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
@@ -903,7 +986,7 @@ fun SettingsScreen(
                         }
                         
                         Text(
-                            text = "Learn more about CCloud and its developer",
+                            text = stringResource(R.string.about_description),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -972,7 +1055,7 @@ fun SettingsScreen(
                                 modifier = Modifier.size(24.dp)
                             )
                             Text(
-                                text = "Check for Updates",
+                                text = stringResource(R.string.check_updates),
                                 style = MaterialTheme.typography.titleLarge,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
@@ -982,7 +1065,7 @@ fun SettingsScreen(
                                 // Show loading indicator
                                 Icon(
                                     imageVector = Icons.Default.Refresh,
-                                    contentDescription = "Checking",
+                                    contentDescription = stringResource(R.string.checking),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier
                                         .size(24.dp)
@@ -992,7 +1075,7 @@ fun SettingsScreen(
                         }
                         
                         Text(
-                            text = "Check for the latest version of the app",
+                            text = stringResource(R.string.check_updates_description),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1054,7 +1137,7 @@ fun SettingsScreen(
                                 modifier = Modifier.size(24.dp)
                             )
                             Text(
-                                text = "Reset to Defaults",
+                                text = stringResource(R.string.reset_defaults),
                                 style = MaterialTheme.typography.titleLarge,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
@@ -1063,7 +1146,7 @@ fun SettingsScreen(
                         }
                         
                         Text(
-                            text = "Tap to reset all settings to default values",
+                            text = stringResource(R.string.reset_defaults_description),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1082,10 +1165,10 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
             title = {
-                Text(text = "Reset Settings")
+                Text(text = stringResource(R.string.reset_settings))
             },
             text = {
-                Text("Are you sure you want to reset all settings to their default values?")
+                Text(stringResource(R.string.reset_settings_confirm))
             },
             confirmButton = {
                 TextButton(
@@ -1094,14 +1177,14 @@ fun SettingsScreen(
                         showResetDialog = false
                     }
                 ) {
-                    Text("Reset")
+                    Text(stringResource(R.string.reset))
                 }
             },
             dismissButton = {
                 TextButton(
                     onClick = { showResetDialog = false }
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.cancel))
                 }
             }
         )
@@ -1112,10 +1195,10 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { showClearWatchedEpisodesDialog = false },
             title = {
-                Text(text = "Clear Watched Episodes")
+                Text(text = stringResource(R.string.clear_watched_episodes))
             },
             text = {
-                Text("Are you sure you want to clear all watched episode marks? This action cannot be undone.")
+                Text(stringResource(R.string.clear_watched_confirm))
             },
             confirmButton = {
                 TextButton(
@@ -1124,14 +1207,14 @@ fun SettingsScreen(
                         showClearWatchedEpisodesDialog = false
                     }
                 ) {
-                    Text("Clear All")
+                    Text(stringResource(R.string.clear_all))
                 }
             },
             dismissButton = {
                 TextButton(
                     onClick = { showClearWatchedEpisodesDialog = false }
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.cancel))
                 }
             }
         )
@@ -1142,10 +1225,10 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { showUpdateDialog = false },
             title = {
-                Text(text = "Update Available")
+                Text(text = stringResource(R.string.update_available))
             },
             text = {
-                Text("A new version of the app is available. Would you like to download it now?")
+                Text(stringResource(R.string.update_available_text))
             },
             confirmButton = {
                 TextButton(
@@ -1155,16 +1238,55 @@ fun SettingsScreen(
                         showUpdateDialog = false
                     }
                 ) {
-                    Text("Download")
+                    Text(stringResource(R.string.download))
                 }
             },
             dismissButton = {
                 TextButton(
                     onClick = { showUpdateDialog = false }
                 ) {
-                    Text("Later")
+                    Text(stringResource(R.string.later))
                 }
             }
+        )
+    }
+}
+
+@Composable
+fun LanguageOption(
+    languageCode: String,
+    label: String,
+    isSelected: Boolean,
+    onSelect: (String) -> Unit
+) {
+    val focusRequester = remember { FocusRequester() }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onSelect(languageCode) }
+            .focusable()
+            .focusRequester(focusRequester)
+            .onKeyEvent { keyEvent ->
+                when (keyEvent.key) {
+                    Key.Enter, Key.Spacebar -> {
+                        onSelect(languageCode)
+                        true // Handled
+                    }
+                    else -> false // Let default handling occur
+                }
+            }
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RadioButton(
+            selected = isSelected,
+            onClick = { onSelect(languageCode) }
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.padding(start = 8.dp)
         )
     }
 }
@@ -1249,7 +1371,7 @@ fun ColorOption(
             if (isSelected) {
                 Icon(
                     imageVector = Icons.Default.Check,
-                    contentDescription = "Selected",
+                    contentDescription = stringResource(R.string.selected),
                     tint = if (color == Color.White || color == Color.Yellow) Color.Black else Color.White,
                     modifier = Modifier.size(24.dp)
                 )
@@ -1295,7 +1417,7 @@ fun SubtitleColorSetting(
                         isSelected = currentColor == Color.Transparent,
                         onClick = { onColorSelected(Color.Transparent) },
                         showBorder = true,
-                        label = "Empty"
+                        label = stringResource(R.string.empty)
                     )
                 }
                 
@@ -1305,7 +1427,7 @@ fun SubtitleColorSetting(
                         color = Color.Black.copy(alpha = 0.5f),
                         isSelected = currentColor == Color.Black.copy(alpha = 0.5f),
                         onClick = { onColorSelected(Color.Black.copy(alpha = 0.5f)) },
-                        label = "Glass"
+                        label = stringResource(R.string.glass)
                     )
                 }
                 
@@ -1397,14 +1519,14 @@ fun ColorOptionButton(
             if (isSelected) {
                 Icon(
                     imageVector = Icons.Default.Check,
-                    contentDescription = "Selected",
+                    contentDescription = stringResource(R.string.selected),
                     tint = if (color == Color.White || color == Color.Yellow) Color.Black else Color.White,
                     modifier = Modifier.size(16.dp)
                 )
             } else if (color == Color.Transparent && showBorder) {
                 Icon(
                     imageVector = Icons.Default.Brightness1,
-                    contentDescription = "No color",
+                    contentDescription = stringResource(R.string.no_color),
                     tint = Color.White.copy(alpha = 0.5f),
                     modifier = Modifier.size(16.dp)
                 )

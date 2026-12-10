@@ -1,6 +1,7 @@
 package com.pira.ccloud.screens
 
 import android.content.Context
+import com.pira.ccloud.R
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.Image
@@ -54,6 +55,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -188,11 +190,11 @@ fun SingleSeriesScreen(
                 IconButton(onClick = { navController.popBackStack() }) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back"
+                        contentDescription = stringResource(R.string.back)
                     )
                 }
                 Text(
-                    text = "Series not found",
+                    text = stringResource(R.string.series_not_found),
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(top = 16.dp)
@@ -232,14 +234,14 @@ fun SourceOptionsDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Episode: ${episode.title}",
+                text = stringResource(R.string.episode_title, episode.title),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
         },
         text = {
             Text(
-                text = "Choose quality to play",
+                text = stringResource(R.string.choose_quality_play),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -259,11 +261,11 @@ fun SourceOptionsDialog(
                     ) {
                         Icon(
                             imageVector = Icons.Default.PlayArrow,
-                            contentDescription = "Play",
+                            contentDescription = stringResource(R.string.play),
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Play ${source.quality}")
+                        Text(stringResource(R.string.play_quality, source.quality))
                     }
                 }
                 
@@ -273,7 +275,7 @@ fun SourceOptionsDialog(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp)
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.cancel))
                 }
             }
         },
@@ -326,14 +328,14 @@ fun DownloadMenu(
             onDismissRequest = onDismiss,
             title = {
                 Text(
-                    text = "Select Quality to Download",
+                    text = stringResource(R.string.select_quality_download),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Text(
-                    text = "Choose a quality option for download",
+                    text = stringResource(R.string.choose_quality_download),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -359,7 +361,7 @@ fun DownloadMenu(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Download,
-                                contentDescription = "Download",
+                                contentDescription = stringResource(R.string.download),
                                 modifier = Modifier.size(20.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
@@ -373,7 +375,7 @@ fun DownloadMenu(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp)
                     ) {
-                        Text("Cancel")
+                        Text(stringResource(R.string.cancel))
                     }
                 }
             },
@@ -469,8 +471,8 @@ fun SeriesDetailsContent(
                     if (showImageDialog) {
                         AlertDialog(
                             onDismissRequest = { showImageDialog = false },
-                            title = { Text("Image Options") },
-                            text = { Text("Choose an action for this image") },
+                            title = { Text(stringResource(R.string.image_options)) },
+                            text = { Text(stringResource(R.string.choose_image_action)) },
                             confirmButton = {
                                 TextButton(
                                     onClick = {
@@ -478,14 +480,14 @@ fun SeriesDetailsContent(
                                         showImageDialog = false
                                     }
                                 ) {
-                                    Text("Copy Image URL")
+                                    Text(stringResource(R.string.copy_image_url))
                                 }
                             },
                             dismissButton = {
                                 TextButton(
                                     onClick = { showImageDialog = false }
                                 ) {
-                                    Text("Cancel")
+                                    Text(stringResource(R.string.cancel))
                                 }
                             }
                         )
@@ -524,7 +526,7 @@ fun SeriesDetailsContent(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Star,
-                                contentDescription = "Rating",
+                                contentDescription = stringResource(R.string.rating),
                                 tint = Color.Yellow,
                                 modifier = Modifier.size(24.dp)
                             )
@@ -550,7 +552,7 @@ fun SeriesDetailsContent(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.back),
                         tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -571,8 +573,8 @@ fun SeriesDetailsContent(
                 if (showRemoveFavoriteDialog) {
                     AlertDialog(
                         onDismissRequest = { showRemoveFavoriteDialog = false },
-                        title = { Text("Remove from Favorites") },
-                        text = { Text("Are you sure you want to remove this series from your favorites?") },
+                        title = { Text(stringResource(R.string.remove_from_favorites)) },
+                        text = { Text(stringResource(R.string.remove_series_from_favorites_confirm)) },
                         confirmButton = {
                             TextButton(
                                 onClick = {
@@ -580,17 +582,17 @@ fun SeriesDetailsContent(
                                     isFavorite = false
                                     showRemoveFavoriteDialog = false
                                     // Show toast
-                                    android.widget.Toast.makeText(context, "Removed from favorites", android.widget.Toast.LENGTH_SHORT).show()
+                                    android.widget.Toast.makeText(context, context.getString(R.string.removed_from_favorites), android.widget.Toast.LENGTH_SHORT).show()
                                 }
                             ) {
-                                Text("Remove")
+                                Text(stringResource(R.string.remove))
                             }
                         },
                         dismissButton = {
                             TextButton(
                                 onClick = { showRemoveFavoriteDialog = false }
                             ) {
-                                Text("Cancel")
+                                Text(stringResource(R.string.cancel))
                             }
                         }
                     )
@@ -620,7 +622,7 @@ fun SeriesDetailsContent(
                             StorageUtils.saveFavorite(context, favoriteItem)
                             isFavorite = true
                             // Show toast
-                            android.widget.Toast.makeText(context, "Added to favorites", android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(context, context.getString(R.string.added_to_favorites), android.widget.Toast.LENGTH_SHORT).show()
                         }
                     },
                     modifier = Modifier
@@ -629,7 +631,7 @@ fun SeriesDetailsContent(
                 ) {
                     Icon(
                         imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                        contentDescription = "Favorite",
+                        contentDescription = stringResource(R.string.favorite),
                         tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -640,7 +642,7 @@ fun SeriesDetailsContent(
             // Genres
             if (series.genres.isNotEmpty()) {
                 Text(
-                    text = "Genres",
+                    text = stringResource(R.string.genres),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
@@ -693,7 +695,7 @@ fun SeriesDetailsContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Description",
+                    text = stringResource(R.string.description),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
@@ -717,7 +719,7 @@ fun SeriesDetailsContent(
         if (seasonsViewModel.seasons.isNotEmpty()) {
             item {
                 Text(
-                    text = "Seasons",
+                    text = stringResource(R.string.seasons),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
@@ -770,7 +772,7 @@ fun SeriesDetailsContent(
         item {
             if (seasonsViewModel.isLoading) {
                 Text(
-                    text = "Loading seasons...",
+                    text = stringResource(R.string.loading_seasons),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
@@ -784,7 +786,7 @@ fun SeriesDetailsContent(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Error loading seasons: ${seasonsViewModel.errorMessage}",
+                        text = stringResource(R.string.error_loading_seasons, seasonsViewModel.errorMessage ?: ""),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.padding(16.dp)
@@ -794,7 +796,7 @@ fun SeriesDetailsContent(
                         onClick = { seasonsViewModel.loadSeasons(series.id) },
                         modifier = Modifier.padding(16.dp)
                     ) {
-                        Text("Retry")
+                        Text(stringResource(R.string.retry))
                     }
                 }
             } else if (seasonsViewModel.seasons.isNotEmpty()) {
@@ -824,7 +826,7 @@ fun SeriesDetailsContent(
                 }
             } else {
                 Text(
-                    text = "No seasons available",
+                    text = stringResource(R.string.no_seasons),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(16.dp)
@@ -901,7 +903,7 @@ fun EpisodeItem(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Check,
-                                    contentDescription = "Watched",
+                                    contentDescription = stringResource(R.string.watched),
                                     tint = MaterialTheme.colorScheme.onPrimary,
                                     modifier = Modifier.size(12.dp)
                                 )
@@ -926,7 +928,7 @@ fun EpisodeItem(
                     // Show source count if there are multiple sources
                     if (episode.sources.size > 1) {
                         Text(
-                            text = "${episode.sources.size} qualities available",
+                            text = stringResource(R.string.qualities_available, episode.sources.size),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -935,7 +937,7 @@ fun EpisodeItem(
                     // Watched status text
                     if (isWatched) {
                         Text(
-                            text = "Watched",
+                            text = stringResource(R.string.watched),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Medium
@@ -960,7 +962,7 @@ fun EpisodeItem(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Download,
-                            contentDescription = "Download",
+                            contentDescription = stringResource(R.string.download),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
                         )
@@ -977,7 +979,7 @@ fun EpisodeItem(
                 ) {
                     Icon(
                         imageVector = Icons.Default.PlayArrow,
-                        contentDescription = "Play",
+                        contentDescription = stringResource(R.string.play),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
                     )

@@ -75,6 +75,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -163,7 +164,12 @@ class VideoPlayerActivity : ComponentActivity() {
     private var playerInitialized = false
     private var isActivityResumed = false
     private var hasMarkedAsWatched = false
-    
+
+    // Use the saved app language (Persian by default) for the player UI too.
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(com.pira.ccloud.utils.LanguageManager.applyLanguage(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
@@ -774,7 +780,7 @@ fun VideoPlayerScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "Initializing player...",
+                    text = stringResource(R.string.initializing_player),
                     color = Color.White,
                     modifier = Modifier.padding(16.dp)
                 )
@@ -836,7 +842,7 @@ fun VideoPlayerScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Replay,
-                        contentDescription = "Rewind ${videoPlayerSettings.seekTimeSeconds} seconds",
+                        contentDescription = stringResource(R.string.rewind_seconds, videoPlayerSettings.seekTimeSeconds),
                         tint = Color.White,
                         modifier = Modifier.size(64.dp)
                     )
@@ -862,7 +868,7 @@ fun VideoPlayerScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Forward,
-                        contentDescription = "Forward ${videoPlayerSettings.seekTimeSeconds} seconds",
+                        contentDescription = stringResource(R.string.forward_seconds, videoPlayerSettings.seekTimeSeconds),
                         tint = Color.White,
                         modifier = Modifier.size(64.dp)
                     )
@@ -899,7 +905,7 @@ fun VideoPlayerScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.back),
                             tint = Color.White
                         )
                     }
@@ -917,7 +923,7 @@ fun VideoPlayerScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Settings,
-                            contentDescription = "Settings",
+                            contentDescription = stringResource(R.string.settings),
                             tint = Color.White
                         )
                     }
@@ -941,7 +947,7 @@ fun VideoPlayerScreen(
                     ) {
                         Icon(
                             imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                            contentDescription = if (isPlaying) "Pause" else "Play",
+                            contentDescription = if (isPlaying) stringResource(R.string.pause) else stringResource(R.string.play),
                             tint = Color.White,
                             modifier = Modifier.size(32.dp)
                         )
@@ -1016,7 +1022,7 @@ fun VideoPlayerScreen(
                         // Retry button when there's an error
                         if (isRetrying) {
                             Text(
-                                text = "Retrying...",
+                                text = stringResource(R.string.retrying),
                                 color = Color.White,
                                 style = MaterialTheme.typography.bodySmall,
                                 modifier = Modifier
@@ -1063,7 +1069,7 @@ fun VideoPlayerScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Speed,
-                                        contentDescription = "Playback speed",
+                                        contentDescription = stringResource(R.string.playback_speed),
                                         tint = Color.White,
                                         modifier = Modifier.size(20.dp)
                                     )
@@ -1105,7 +1111,7 @@ fun VideoPlayerScreen(
                             
                             // Normal speed button
                             Text(
-                                text = "Normal",
+                                text = stringResource(R.string.playback_speed_normal),
                                 color = if (playbackSpeed == 1.0f) MaterialTheme.colorScheme.primary else Color.White,
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = if (playbackSpeed == 1.0f) FontWeight.Bold else FontWeight.Normal,
@@ -1157,6 +1163,7 @@ fun TrackSelectionDialog(
     var showSubtitleDropdown by remember { mutableStateOf(false) }
     
     // Current selections
+    val noneLabel = stringResource(R.string.none)
     val currentAudioSelection = remember(audioTrackGroups) {
         audioTrackGroups.firstOrNull { it.isSelected }?.let { group ->
             (0 until group.length).firstOrNull { group.isTrackSelected(it) }?.let { index ->
@@ -1165,7 +1172,7 @@ fun TrackSelectionDialog(
                     if (it.isNotEmpty()) it else format.label ?: "Track $index"
                 } ?: format.label ?: "Track $index"
             }
-        } ?: "None"
+        } ?: noneLabel
     }
     
     val currentSubtitleSelection = remember(textTrackGroups) {
@@ -1176,14 +1183,14 @@ fun TrackSelectionDialog(
                     if (it.isNotEmpty()) it else format.label ?: "Subtitle $index"
                 } ?: format.label ?: "Subtitle $index"
             }
-        } ?: "None"
+        } ?: noneLabel
     }
     
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Track Selection",
+                text = stringResource(R.string.track_selection),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -1197,7 +1204,7 @@ fun TrackSelectionDialog(
                 // Audio track selection
                 if (audioTrackGroups.isNotEmpty()) {
                     Text(
-                        text = "Audio Tracks",
+                        text = stringResource(R.string.audio_tracks),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(bottom = 8.dp)
@@ -1226,7 +1233,7 @@ fun TrackSelectionDialog(
                             )
                             Icon(
                                 imageVector = Icons.Default.ArrowDropDown,
-                                contentDescription = "Expand audio tracks",
+                                contentDescription = stringResource(R.string.expand_audio_tracks),
                                 tint = MaterialTheme.colorScheme.onSurface
                             )
                         }
@@ -1240,7 +1247,7 @@ fun TrackSelectionDialog(
                             DropdownMenuItem(
                                 text = {
                                     Text(
-                                        text = "None",
+                                        text = stringResource(R.string.none),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
@@ -1292,7 +1299,7 @@ fun TrackSelectionDialog(
                 // Subtitle track selection
                 if (textTrackGroups.isNotEmpty()) {
                     Text(
-                        text = "Subtitles",
+                        text = stringResource(R.string.subtitles),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(bottom = 8.dp)
@@ -1321,7 +1328,7 @@ fun TrackSelectionDialog(
                             )
                             Icon(
                                 imageVector = Icons.Default.ArrowDropDown,
-                                contentDescription = "Expand subtitle tracks",
+                                contentDescription = stringResource(R.string.expand_subtitle_tracks),
                                 tint = MaterialTheme.colorScheme.onSurface
                             )
                         }
@@ -1335,7 +1342,7 @@ fun TrackSelectionDialog(
                             DropdownMenuItem(
                                 text = {
                                     Text(
-                                        text = "None",
+                                        text = stringResource(R.string.none),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
@@ -1382,7 +1389,7 @@ fun TrackSelectionDialog(
                     }
                 } else {
                     Text(
-                        text = "No subtitles available",
+                        text = stringResource(R.string.no_subtitles),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1391,7 +1398,7 @@ fun TrackSelectionDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close", color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(R.string.close), color = MaterialTheme.colorScheme.primary)
             }
         }
     )

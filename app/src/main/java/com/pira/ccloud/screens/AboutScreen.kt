@@ -62,7 +62,7 @@ fun AboutScreen(navController: NavController?) {
             IconButton(onClick = { navController?.popBackStack() }) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back"
+                    contentDescription = stringResource(R.string.back)
                 )
             }
             
@@ -89,7 +89,7 @@ fun AboutScreen(navController: NavController?) {
                     .data(R.drawable.splash_logo)
                     .crossfade(true)
                     .build(),
-                contentDescription = "App Logo",
+                contentDescription = stringResource(R.string.app_logo),
                 modifier = Modifier.size(120.dp)
             )
             
@@ -115,7 +115,7 @@ fun AboutScreen(navController: NavController?) {
             
             // Developer Info
             Text(
-                text = "Developed by Hossein Pira",
+                text = stringResource(R.string.developed_by),
                 style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center
             )
@@ -129,7 +129,7 @@ fun AboutScreen(navController: NavController?) {
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
-                        text = "Connect with us",
+                        text = stringResource(R.string.connect_with_us),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(bottom = 16.dp)
                     )
@@ -137,7 +137,7 @@ fun AboutScreen(navController: NavController?) {
                     // GitHub Link
                     LinkItem(
                         icon = Icons.Default.Public,
-                        text = "GitHub Repository",
+                        text = stringResource(R.string.github_repo),
                         url = "https://github.com/code3-dev/CCloud"
                     )
                     
@@ -146,7 +146,7 @@ fun AboutScreen(navController: NavController?) {
                     // Telegram Channel Link
                     LinkItem(
                         icon = Icons.Default.Send,
-                        text = "Telegram Channel",
+                        text = stringResource(R.string.telegram_channel),
                         url = "https://t.me/irdevs_dns"
                     )
                     
@@ -155,7 +155,7 @@ fun AboutScreen(navController: NavController?) {
                     // Developer Telegram Link
                     LinkItem(
                         icon = Icons.Default.Send,
-                        text = "Developer Telegram",
+                        text = stringResource(R.string.developer_telegram),
                         url = "https://t.me/h3dev"
                     )
                     
@@ -164,7 +164,7 @@ fun AboutScreen(navController: NavController?) {
                     // Developer Email Link
                     LinkItem(
                         icon = Icons.Default.Email,
-                        text = "Developer Email",
+                        text = stringResource(R.string.developer_email),
                         url = "h3dev.pira@gmail.com",
                         isEmail = true
                     )
@@ -180,13 +180,13 @@ fun AboutScreen(navController: NavController?) {
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
-                        text = "Support Us",
+                        text = stringResource(R.string.support_us),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(bottom = 16.dp)
                     )
                     
                     Text(
-                        text = "If you find CCloud useful, consider supporting the development with a donation.",
+                        text = stringResource(R.string.support_text),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 16.dp)
@@ -212,7 +212,7 @@ fun AboutScreen(navController: NavController?) {
             
             // Copyright
             Text(
-                text = "© ${java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)} CCloud. All rights reserved.",
+                text = "© ${java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)} CCloud. " + stringResource(R.string.all_rights_reserved),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -270,7 +270,7 @@ fun LinkItem(
         
         Icon(
             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-            contentDescription = "Open link",
+            contentDescription = stringResource(R.string.open_link),
             modifier = Modifier
                 .size(24.dp)
                 .graphicsLayer(rotationZ = 180f)
@@ -295,7 +295,7 @@ fun DonationItem(
                 clipboard.setPrimaryClip(clip)
                 
                 // Show toast
-                android.widget.Toast.makeText(context, "$coinName address copied to clipboard", android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(context, context.getString(R.string.address_copied, coinName), android.widget.Toast.LENGTH_SHORT).show()
             }
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -318,7 +318,7 @@ fun DonationItem(
         
         Icon(
             imageVector = Icons.Default.ContentCopy,
-            contentDescription = "Copy address",
+            contentDescription = stringResource(R.string.copy_address),
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(24.dp)
         )

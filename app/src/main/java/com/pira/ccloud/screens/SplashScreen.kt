@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -87,7 +88,7 @@ fun SplashScreen(
                     .data(R.drawable.splash_logo)
                     .crossfade(true)
                     .build(),
-                contentDescription = "App Logo",
+                contentDescription = stringResource(R.string.app_logo),
                 modifier = Modifier.size(120.dp)
             )
             
@@ -114,7 +115,7 @@ fun SplashScreen(
             Spacer(modifier = Modifier.height(4.dp))
             
             Text(
-                text = "Developed by Hossein Pira",
+                text = stringResource(R.string.developed_by),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
                 textAlign = TextAlign.Center
@@ -132,10 +133,10 @@ fun WelcomeSliderScreen(
 ) {
     // Welcome slides data
     val slides = listOf(
-        SlideData(R.drawable.s1, "Welcome to CCloud"),
-        SlideData(R.drawable.s2, "Free & Fast"),
-        SlideData(R.drawable.s3, "No Login Required"),
-        SlideData(R.drawable.s4, "For Iranian Users")
+        SlideData(R.drawable.s1, stringResource(R.string.welcome_slide_1)),
+        SlideData(R.drawable.s2, stringResource(R.string.welcome_slide_2)),
+        SlideData(R.drawable.s3, stringResource(R.string.welcome_slide_3)),
+        SlideData(R.drawable.s4, stringResource(R.string.welcome_slide_4))
     )
     
     Box(
@@ -195,10 +196,10 @@ fun WelcomeSliderScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Previous"
+                            contentDescription = stringResource(R.string.previous)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Previous")
+                        Text(stringResource(R.string.previous))
                     }
                 } else {
                     Spacer(modifier = Modifier.size(1.dp))
@@ -219,14 +220,14 @@ fun WelcomeSliderScreen(
                     shape = RoundedCornerShape(16.dp)
                 ) {
                     Text(
-                        text = if (currentSlide < 3) "Next" else "Get Started",
+                        text = if (currentSlide < 3) stringResource(R.string.next) else stringResource(R.string.get_started),
                         color = Color.Black,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Icon(
                         imageVector = Icons.Default.ArrowForward,
-                        contentDescription = if (currentSlide < 3) "Next" else "Get Started",
+                        contentDescription = if (currentSlide < 3) stringResource(R.string.next) else stringResource(R.string.get_started),
                         tint = Color.Black
                     )
                 }

@@ -1,0 +1,237 @@
+<resources>
+    <string name="app_name">CCloud</string>
+    <string name="movies">فیلم‌ها</string>
+    <string name="series">سریال‌ها</string>
+    <string name="search">جستجو</string>
+    <string name="settings">تنظیمات</string>
+    <string name="about">درباره</string>
+    <string name="movie_details">جزئیات فیلم</string>
+    <string name="series_details">جزئیات سریال</string>
+    <string name="video_player">پخش‌کننده ویدیو</string>
+    <string name="favorites">علاقه‌مندی‌ها</string>
+    <string name="country">کشور</string>
+
+    <!-- Language -->
+    <string name="language">زبان</string>
+    <string name="language_persian">فارسی</string>
+    <string name="language_english">English</string>
+    <string name="language_description">زبان برنامه را انتخاب کنید</string>
+
+    <!-- Theme -->
+    <string name="theme_settings">تنظیمات تم</string>
+    <string name="theme_mode">حالت تم</string>
+    <string name="theme_light">روشن</string>
+    <string name="theme_dark">تیره</string>
+    <string name="theme_system">پیش‌فرض سیستم</string>
+    <string name="primary_color">رنگ اصلی</string>
+    <string name="color_default">پیش‌فرض</string>
+
+    <!-- Video player / subtitles -->
+    <string name="video_player_settings">تنظیمات پخش‌کننده ویدیو</string>
+    <string name="seek_time">زمان پرش: %1$d ثانیه</string>
+    <string name="subtitle_settings">تنظیمات زیرنویس</string>
+    <string name="subtitle_text_color">رنگ متن</string>
+    <string name="subtitle_background_color">رنگ پس‌زمینه</string>
+    <string name="subtitle_text_size">اندازه متن: %1$dsp</string>
+
+    <!-- Font -->
+    <string name="font_settings">تنظیمات فونت</string>
+    <string name="select_font">انتخاب فونت</string>
+    <string name="font_system_default">پیش‌فرض سیستم</string>
+    <string name="font_vazirmatn">وزیرمتن</string>
+
+    <!-- Cache -->
+    <string name="episodes_cache">حافظهٔ قسمت‌های سریال</string>
+    <string name="cache_size">حجم حافظهٔ پنهان: %1$s</string>
+    <string name="cache_empty">خالی</string>
+    <string name="tap_clear_watched">برای پاک کردن همهٔ علامت‌های تماشاشده ضربه بزنید</string>
+
+    <!-- About / updates / reset -->
+    <string name="about_description">دربارهٔ CCloud و توسعه‌دهندهٔ آن بیشتر بدانید</string>
+    <string name="check_updates">بررسی به‌روزرسانی</string>
+    <string name="check_updates_description">آخرین نسخهٔ برنامه را بررسی کنید</string>
+    <string name="reset_defaults">بازنشانی به پیش‌فرض</string>
+    <string name="reset_defaults_description">برای بازنشانی همهٔ تنظیمات به مقادیر پیش‌فرض ضربه بزنید</string>
+    <string name="reset_settings">بازنشانی تنظیمات</string>
+    <string name="reset_settings_confirm">مطمئن هستید که می‌خواهید همهٔ تنظیمات را به مقادیر پیش‌فرض بازنشانی کنید؟</string>
+    <string name="reset">بازنشانی</string>
+    <string name="cancel">لغو</string>
+    <string name="clear_watched_episodes">پاک کردن قسمت‌های تماشاشده</string>
+    <string name="clear_watched_confirm">مطمئن هستید که می‌خواهید همهٔ علامت‌های قسمت‌های تماشاشده را پاک کنید؟ این کار قابل بازگشت نیست.</string>
+    <string name="clear_all">پاک کردن همه</string>
+    <string name="update_available">به‌روزرسانی موجود است</string>
+    <string name="update_available_text">نسخهٔ جدیدی از برنامه موجود است. می‌خواهید همین حالا دانلود کنید؟</string>
+    <string name="download">دانلود</string>
+    <string name="later">بعداً</string>
+    <string name="watched_cleared">حافظهٔ قسمت‌های تماشاشده پاک شد</string>
+    <string name="error_clearing_cache">خطا در پاک کردن حافظهٔ پنهان</string>
+    <string name="app_up_to_date">برنامه به‌روز است</string>
+    <string name="unable_check_updates">امکان بررسی به‌روزرسانی وجود ندارد</string>
+    <string name="error_checking_updates">خطا در بررسی به‌روزرسانی</string>
+
+    <!-- Common -->
+    <string name="collapse">جمع کردن</string>
+    <string name="expand">باز کردن</string>
+    <string name="selected">انتخاب شده</string>
+    <string name="no_color">بدون رنگ</string>
+    <string name="empty">خالی</string>
+    <string name="glass">شیشه‌ای</string>
+    <string name="retry">تلاش دوباره</string>
+    <string name="delete">حذف</string>
+    <string name="remove">حذف</string>
+    <string name="save">ذخیره</string>
+    <string name="create">ایجاد</string>
+    <string name="rename">تغییر نام</string>
+    <string name="close">بستن</string>
+    <string name="clear">پاک کردن</string>
+    <string name="previous">قبلی</string>
+    <string name="next">بعدی</string>
+    <string name="get_started">شروع</string>
+
+    <!-- Loading / errors -->
+    <string name="loading_movies">در حال بارگذاری فیلم‌ها…</string>
+    <string name="loading_series">در حال بارگذاری سریال‌ها…</string>
+    <string name="loading_content">در حال بارگذاری محتوا…</string>
+    <string name="loading_seasons">در حال بارگذاری فصل‌ها…</string>
+    <string name="failed_load_movies">بارگذاری فیلم‌ها ناموفق بود</string>
+    <string name="failed_load_series">بارگذاری سریال‌ها ناموفق بود</string>
+    <string name="failed_load_content">بارگذاری محتوا ناموفق بود</string>
+    <string name="failed_load_more_movies">بارگذاری فیلم‌های بیشتر ناموفق بود</string>
+    <string name="failed_load_more_series">بارگذاری سریال‌های بیشتر ناموفق بود</string>
+    <string name="failed_load_more_content">بارگذاری محتوای بیشتر ناموفق بود</string>
+    <string name="search_hint">جستجوی فیلم و سریال…</string>
+    <string name="search_error">خطا: %1$s</string>
+    <string name="try_again">لطفاً دوباره تلاش کنید</string>
+    <string name="no_results">نتیجه‌ای پیدا نشد</string>
+    <string name="search_title">جستجوی فیلم و سریال</string>
+    <string name="search_hint_empty">یک کلمهٔ کلیدی برای شروع جستجو وارد کنید</string>
+    <string name="movie_type">فیلم</string>
+    <string name="series_type">سریال</string>
+
+    <!-- Favorites -->
+    <string name="delete_all_favorites">حذف همهٔ علاقه‌مندی‌ها</string>
+    <string name="delete_all_favorites_confirm">مطمئن هستید که می‌خواهید همهٔ علاقه‌مندی‌ها را حذف کنید؟ این کار قابل بازگشت نیست.</string>
+    <string name="all_favorites_deleted">همهٔ علاقه‌مندی‌ها حذف شدند</string>
+    <string name="create_playlist">ایجاد لیست پخش جدید</string>
+    <string name="playlist_name">نام لیست پخش</string>
+    <string name="new_playlist_name">نام جدید لیست پخش</string>
+    <string name="rename_playlist">تغییر نام لیست پخش</string>
+    <string name="delete_playlist">حذف لیست پخش</string>
+    <string name="delete_playlist_confirm">مطمئن هستید که می‌خواهید لیست پخش «%1$s» را حذف کنید؟ این کار قابل بازگشت نیست.</string>
+    <string name="select_playlists">انتخاب لیست‌های پخش</string>
+    <string name="playlists">لیست‌های پخش</string>
+    <string name="no_favorites">هنوز علاقه‌مندی‌ای ندارید</string>
+    <string name="remove_from_favorites">حذف از علاقه‌مندی‌ها</string>
+    <string name="remove_movie_from_favorites_confirm">مطمئن هستید که می‌خواهید این فیلم را از علاقه‌مندی‌ها حذف کنید؟</string>
+    <string name="remove_series_from_favorites_confirm">مطمئن هستید که می‌خواهید این سریال را از علاقه‌مندی‌ها حذف کنید؟</string>
+    <string name="remove_from_favorites_confirm">مطمئن هستید که می‌خواهید «%1$s» را از علاقه‌مندی‌ها حذف کنید؟</string>
+    <string name="removed_from_favorites">از علاقه‌مندی‌ها حذف شد</string>
+    <string name="added_to_favorites">به علاقه‌مندی‌ها اضافه شد</string>
+    <string name="move_to_playlist">انتقال به لیست پخش</string>
+    <string name="playlist_created">لیست پخش با موفقیت ایجاد شد</string>
+    <string name="playlist_exists">لیست پخشی با این نام از قبل وجود دارد</string>
+    <string name="playlist_renamed">نام لیست پخش با موفقیت تغییر کرد</string>
+    <string name="playlist_deleted">لیست پخش با موفقیت حذف شد</string>
+    <string name="show_less">نمایش کمتر</string>
+    <string name="show_more">نمایش بیشتر</string>
+
+    <!-- Details -->
+    <string name="movie_not_found">فیلم پیدا نشد</string>
+    <string name="series_not_found">سریال پیدا نشد</string>
+    <string name="image_options">گزینه‌های تصویر</string>
+    <string name="choose_image_action">یک عمل برای این تصویر انتخاب کنید</string>
+    <string name="copy_image_url">کپی نشانی تصویر</string>
+    <string name="genres">ژانرها</string>
+    <string name="description">توضیحات</string>
+    <string name="available_qualities">کیفیت‌های موجود</string>
+    <string name="choose_video_quality_action">یک عمل برای این کیفیت ویدیو انتخاب کنید</string>
+    <string name="download_options">گزینه‌های دانلود</string>
+    <string name="play_in_ccloud">پخش در CCloud</string>
+    <string name="play_quality">پخش %1$s</string>
+    <string name="rating">امتیاز</string>
+    <string name="checking">در حال بررسی</string>
+    <string name="seasons">فصل‌ها</string>
+    <string name="no_seasons">فصلی موجود نیست</string>
+    <string name="episode_title">قسمت: %1$s</string>
+    <string name="choose_quality_play">کیفیت پخش را انتخاب کنید</string>
+    <string name="select_quality_download">کیفیت دانلود را انتخاب کنید</string>
+    <string name="choose_quality_download">یک گزینهٔ کیفیت برای دانلود انتخاب کنید</string>
+    <string name="qualities_available">%1$d کیفیت موجود است</string>
+    <string name="watched">تماشاشده</string>
+
+    <!-- Filters -->
+    <string name="sort_default">پیش‌فرض</string>
+    <string name="sort_by_year">بر اساس سال</string>
+    <string name="sort_by_imdb">بر اساس IMDb</string>
+    <string name="all_genres">همهٔ ژانرها</string>
+    <string name="filters">فیلترها</string>
+
+    <!-- Download dialog -->
+    <string name="download_play_options">گزینه‌های دانلود و پخش</string>
+    <string name="choose_how_handle_video">انتخاب کنید با این ویدیو چه کار شود</string>
+    <string name="play_options">گزینه‌های پخش</string>
+    <string name="copy_link">کپی پیوند</string>
+    <string name="download_browser">دانلود با مرورگر</string>
+    <string name="download_adm">دانلود با ADM</string>
+    <string name="open_vlc">باز کردن در VLC</string>
+    <string name="open_mx">باز کردن در MX Player</string>
+    <string name="open_km">باز کردن در KM Player</string>
+    <string name="description_copied">توضیحات در حافظهٔ موقت کپی شد</string>
+
+    <!-- Video player -->
+    <string name="initializing_player">در حال آماده‌سازی پخش‌کننده…</string>
+    <string name="retrying">در حال تلاش دوباره…</string>
+    <string name="playback_speed_normal">معمولی</string>
+    <string name="track_selection">انتخاب تراک</string>
+    <string name="audio_tracks">تراک‌های صوتی</string>
+    <string name="subtitles">زیرنویس‌ها</string>
+    <string name="none">هیچ‌کدام</string>
+    <string name="no_subtitles">زیرنویسی موجود نیست</string>
+
+    <!-- About -->
+    <string name="developed_by">توسعه‌دهنده: حسین پیرا</string>
+    <string name="connect_with_us">با ما در ارتباط باشید</string>
+    <string name="github_repo">مخزن گیت‌هاب</string>
+    <string name="telegram_channel">کانال تلگرام</string>
+    <string name="developer_telegram">تلگرام توسعه‌دهنده</string>
+    <string name="developer_email">ایمیل توسعه‌دهنده</string>
+    <string name="support_us">حمایت از ما</string>
+    <string name="support_text">اگر CCloud برای شما مفید است، با یک کمک مالی از توسعهٔ آن حمایت کنید.</string>
+    <string name="all_rights_reserved">همهٔ حقوق محفوظ است.</string>
+    <string name="address_copied">نشانی %1$s در حافظهٔ موقت کپی شد</string>
+
+    <!-- Welcome slides -->
+    <string name="welcome_slide_1">به CCloud خوش آمدید</string>
+    <string name="welcome_slide_2">رایگان و سریع</string>
+    <string name="welcome_slide_3">بدون نیاز به ورود</string>
+    <string name="welcome_slide_4">برای کاربران ایرانی</string>
+    <string name="back">بازگشت</string>
+    <string name="favorite">علاقه‌مندی</string>
+    <string name="play">پخش</string>
+    <string name="filter">فیلتر</string>
+    <string name="sorted_by_year">مرتب‌شده بر اساس سال</string>
+    <string name="sorted_by_imdb">مرتب‌شده بر اساس IMDb</string>
+    <string name="error_loading_seasons">خطا در بارگذاری فصل‌ها: %1$s</string>
+    <string name="app_logo">لوگوی برنامه</string>
+    <string name="open_link">باز کردن پیوند</string>
+    <string name="copy_address">کپی نشانی</string>
+    <string name="create_playlist_cd">ایجاد لیست پخش</string>
+    <string name="delete_all">حذف همه</string>
+    <string name="group_options">گزینه‌های گروه</string>
+    <string name="more_options">گزینه‌های بیشتر</string>
+    <string name="copy_description">کپی توضیحات</string>
+    <string name="filter_options">گزینه‌های فیلتر</string>
+    <string name="rewind_seconds">عقب‌گرد %1$d ثانیه</string>
+    <string name="forward_seconds">جلو رفتن %1$d ثانیه</string>
+    <string name="playback_speed">سرعت پخش</string>
+    <string name="expand_audio_tracks">باز کردن تراک‌های صوتی</string>
+    <string name="expand_subtitle_tracks">باز کردن تراک‌های زیرنویس</string>
+    <string name="genre_options">گزینه‌های ژانر</string>
+    <string name="unable_open_url">امکان باز کردن پیوند وجود ندارد: %1$s</string>
+    <string name="link_copied">پیوند در حافظهٔ موقت کپی شد</string>
+    <string name="adm_not_installed">ADM روی این دستگاه نصب نیست</string>
+    <string name="vlc_not_installed">VLC Player نصب نیست</string>
+    <string name="mx_not_installed">MX Player نصب نیست</string>
+    <string name="km_not_installed">KM Player نصب نیست</string>
+    <string name="pause">مکث</string>
+</resources>

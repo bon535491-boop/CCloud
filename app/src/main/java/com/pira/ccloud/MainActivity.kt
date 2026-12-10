@@ -1,5 +1,6 @@
 package com.pira.ccloud
 
+import android.content.Context
 import android.content.pm.ActivityInfo
 import android.os.Build
 import android.os.Bundle
@@ -22,6 +23,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -47,11 +50,19 @@ import com.pira.ccloud.navigation.SidebarNavigation
 import com.pira.ccloud.ui.theme.CCloudTheme
 import com.pira.ccloud.ui.theme.ThemeManager
 import com.pira.ccloud.ui.theme.ThemeSettings
+import com.pira.ccloud.utils.LanguageManager
 import com.pira.ccloud.utils.StorageUtils
 import com.pira.ccloud.data.model.FontSettings
+import com.pira.ccloud.data.model.FontType
 import com.pira.ccloud.utils.DeviceUtils
 
 class MainActivity : ComponentActivity() {
+    // Apply the saved language (Persian by default) before any resources are
+    // loaded, so values-fa strings and RTL layout are used from the start.
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LanguageManager.applyLanguage(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Set default orientation to portrait for mobile/tablet
@@ -77,17 +88,33 @@ fun MainApp() {
     var themeSettings by remember { mutableStateOf(themeManager.loadThemeSettings()) }
     val context = androidx.compose.ui.platform.LocalContext.current
     var fontSettings by remember { mutableStateOf(StorageUtils.loadFontSettings(context)) }
-    
+    var language by remember { mutableStateOf(LanguageManager.loadLanguage(context)) }
+
     // Save theme settings when they change
     LaunchedEffect(themeSettings) {
         themeManager.saveThemeSettings(themeSettings)
     }
-    
-    CCloudTheme(themeSettings, fontSettings) {
-        MainScreen(
-            onThemeSettingsChanged = { themeSettings = it },
-            onFontSettingsChanged = { fontSettings = it }
-        )
+
+    // Persian uses Vazirmatn so Persian text renders correctly; English keeps
+    // the font the user picked in Settings (system default unless changed).
+    val effectiveFontSettings = if (LanguageManager.isPersian(language)) {
+        fontSettings.copy(fontType = FontType.VAZIRMATN)
+    } else {
+        fontSettings
+    }
+
+    // Right-to-left layout for Persian, left-to-right for English. Every
+    // screen, the bottom bar and the TV sidebar inherit this direction.
+    CompositionLocalProvider(
+        LocalLayoutDirection provides LanguageManager.layoutDirection(language)
+    ) {
+        CCloudTheme(themeSettings, effectiveFontSettings) {
+            MainScreen(
+                onThemeSettingsChanged = { themeSettings = it },
+                onFontSettingsChanged = { fontSettings = it },
+                onLanguageChanged = { language = it }
+            )
+        }
     }
 }
 
@@ -95,7 +122,8 @@ fun MainApp() {
 @Composable
 fun MainScreen(
     onThemeSettingsChanged: (ThemeSettings) -> Unit = {},
-    onFontSettingsChanged: (FontSettings) -> Unit = {}
+    onFontSettingsChanged: (FontSettings) -> Unit = {},
+    onLanguageChanged: (String) -> Unit = {}
 ) {
     val navController = rememberNavController()
     val themeManager = ThemeManager(androidx.compose.ui.platform.LocalContext.current)
@@ -160,14 +188,14 @@ fun MainScreen(
                         .padding(start = 16.dp, end = 24.dp, top = 24.dp, bottom = 24.dp)
                 ) {
                     // Pass theme settings and font settings callback to navigation
-                    AppNavigation(navController, onThemeSettingsChanged, onFontSettingsChanged)
+                    AppNavigation(navController, onThemeSettingsChanged, onFontSettingsChanged, onLanguageChanged)
                 }
             }
         } else {
             // Mobile/tablet layout with bottom navigation
             Box(modifier = Modifier.padding(innerPadding)) {
                 // Pass theme settings and font settings callback to navigation
-                AppNavigation(navController, onThemeSettingsChanged, onFontSettingsChanged)
+                AppNavigation(navController, onThemeSettingsChanged, onFontSettingsChanged, onLanguageChanged)
             }
         }
     }

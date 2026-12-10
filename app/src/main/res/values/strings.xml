@@ -10,4 +10,228 @@
     <string name="video_player">Video Player</string>
     <string name="favorites">Favorites</string>
     <string name="country">Country</string>
+
+    <!-- Language -->
+    <string name="language">Language</string>
+    <string name="language_persian">Persian</string>
+    <string name="language_english">English</string>
+    <string name="language_description">Choose the app language</string>
+
+    <!-- Theme -->
+    <string name="theme_settings">Theme Settings</string>
+    <string name="theme_mode">Theme Mode</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_system">System Default</string>
+    <string name="primary_color">Primary Color</string>
+    <string name="color_default">Default</string>
+
+    <!-- Video player / subtitles -->
+    <string name="video_player_settings">Video Player Settings</string>
+    <string name="seek_time">Seek Time: %1$d seconds</string>
+    <string name="subtitle_settings">Subtitle Settings</string>
+    <string name="subtitle_text_color">Text Color</string>
+    <string name="subtitle_background_color">Background Color</string>
+    <string name="subtitle_text_size">Text Size: %1$dsp</string>
+
+    <!-- Font -->
+    <string name="font_settings">Font Settings</string>
+    <string name="select_font">Select Font</string>
+    <string name="font_system_default">System Default</string>
+    <string name="font_vazirmatn">Vazirmatn</string>
+
+    <!-- Cache -->
+    <string name="episodes_cache">Series Episodes Cache</string>
+    <string name="cache_size">Cache size: %1$s</string>
+    <string name="cache_empty">Empty</string>
+    <string name="tap_clear_watched">Tap to clear all watched episode marks</string>
+
+    <!-- About / updates / reset -->
+    <string name="about_description">Learn more about CCloud and its developer</string>
+    <string name="check_updates">Check for Updates</string>
+    <string name="check_updates_description">Check for the latest version of the app</string>
+    <string name="reset_defaults">Reset to Defaults</string>
+    <string name="reset_defaults_description">Tap to reset all settings to default values</string>
+    <string name="reset_settings">Reset Settings</string>
+    <string name="reset_settings_confirm">Are you sure you want to reset all settings to their default values?</string>
+    <string name="reset">Reset</string>
+    <string name="cancel">Cancel</string>
+    <string name="clear_watched_episodes">Clear Watched Episodes</string>
+    <string name="clear_watched_confirm">Are you sure you want to clear all watched episode marks? This action cannot be undone.</string>
+    <string name="clear_all">Clear All</string>
+    <string name="update_available">Update Available</string>
+    <string name="update_available_text">A new version of the app is available. Would you like to download it now?</string>
+    <string name="download">Download</string>
+    <string name="later">Later</string>
+    <string name="watched_cleared">Watched episodes cache cleared</string>
+    <string name="error_clearing_cache">Error clearing cache</string>
+    <string name="app_up_to_date">App is up to date</string>
+    <string name="unable_check_updates">Unable to check for updates</string>
+    <string name="error_checking_updates">Error checking for updates</string>
+
+    <!-- Common -->
+    <string name="collapse">Collapse</string>
+    <string name="expand">Expand</string>
+    <string name="selected">Selected</string>
+    <string name="no_color">No color</string>
+    <string name="empty">Empty</string>
+    <string name="glass">Glass</string>
+    <string name="retry">Retry</string>
+    <string name="delete">Delete</string>
+    <string name="remove">Remove</string>
+    <string name="save">Save</string>
+    <string name="create">Create</string>
+    <string name="rename">Rename</string>
+    <string name="close">Close</string>
+    <string name="clear">Clear</string>
+    <string name="previous">Previous</string>
+    <string name="next">Next</string>
+    <string name="get_started">Get Started</string>
+
+    <!-- Loading / errors -->
+    <string name="loading_movies">Loading Movies…</string>
+    <string name="loading_series">Loading Series…</string>
+    <string name="loading_content">Loading Content…</string>
+    <string name="loading_seasons">Loading seasons…</string>
+    <string name="failed_load_movies">Failed to load movies</string>
+    <string name="failed_load_series">Failed to load series</string>
+    <string name="failed_load_content">Failed to load content</string>
+    <string name="failed_load_more_movies">Failed to load more movies</string>
+    <string name="failed_load_more_series">Failed to load more series</string>
+    <string name="failed_load_more_content">Failed to load more content</string>
+    <string name="search_hint">Search movies and series…</string>
+    <string name="search_error">Error: %1$s</string>
+    <string name="try_again">Please try again</string>
+    <string name="no_results">No results found</string>
+    <string name="search_title">Search for movies and series</string>
+    <string name="search_hint_empty">Enter a keyword to start searching</string>
+    <string name="movie_type">Movie</string>
+    <string name="series_type">Series</string>
+
+    <!-- Favorites -->
+    <string name="delete_all_favorites">Delete All Favorites</string>
+    <string name="delete_all_favorites_confirm">Are you sure you want to delete all favorites? This action cannot be undone.</string>
+    <string name="all_favorites_deleted">All favorites deleted</string>
+    <string name="create_playlist">Create New Playlist</string>
+    <string name="playlist_name">Playlist Name</string>
+    <string name="new_playlist_name">New Playlist Name</string>
+    <string name="rename_playlist">Rename Playlist</string>
+    <string name="delete_playlist">Delete Playlist</string>
+    <string name="delete_playlist_confirm">Are you sure you want to delete the playlist \"%1$s\"? This action cannot be undone.</string>
+    <string name="select_playlists">Select Playlists</string>
+    <string name="playlists">Playlists</string>
+    <string name="no_favorites">No favorites yet</string>
+    <string name="remove_from_favorites">Remove from Favorites</string>
+    <string name="remove_movie_from_favorites_confirm">Are you sure you want to remove this movie from your favorites?</string>
+    <string name="remove_series_from_favorites_confirm">Are you sure you want to remove this series from your favorites?</string>
+    <string name="remove_from_favorites_confirm">Are you sure you want to remove \"%1$s\" from your favorites?</string>
+    <string name="removed_from_favorites">Removed from favorites</string>
+    <string name="added_to_favorites">Added to favorites</string>
+    <string name="move_to_playlist">Move to Playlist</string>
+    <string name="playlist_created">Playlist created successfully</string>
+    <string name="playlist_exists">A playlist with this name already exists</string>
+    <string name="playlist_renamed">Playlist renamed successfully</string>
+    <string name="playlist_deleted">Playlist deleted successfully</string>
+    <string name="show_less">Show Less</string>
+    <string name="show_more">Show More</string>
+
+    <!-- Details -->
+    <string name="movie_not_found">Movie not found</string>
+    <string name="series_not_found">Series not found</string>
+    <string name="image_options">Image Options</string>
+    <string name="choose_image_action">Choose an action for this image</string>
+    <string name="copy_image_url">Copy Image URL</string>
+    <string name="genres">Genres</string>
+    <string name="description">Description</string>
+    <string name="available_qualities">Available Qualities</string>
+    <string name="choose_video_quality_action">Choose an action for this video quality</string>
+    <string name="download_options">Download Options</string>
+    <string name="play_in_ccloud">Play in CCloud</string>
+    <string name="play_quality">Play %1$s</string>
+    <string name="rating">Rating</string>
+    <string name="checking">Checking</string>
+    <string name="seasons">Seasons</string>
+    <string name="no_seasons">No seasons available</string>
+    <string name="episode_title">Episode: %1$s</string>
+    <string name="choose_quality_play">Choose quality to play</string>
+    <string name="select_quality_download">Select Quality to Download</string>
+    <string name="choose_quality_download">Choose a quality option for download</string>
+    <string name="qualities_available">%1$d qualities available</string>
+    <string name="watched">Watched</string>
+
+    <!-- Filters -->
+    <string name="sort_default">Default</string>
+    <string name="sort_by_year">By Year</string>
+    <string name="sort_by_imdb">By IMDB</string>
+    <string name="all_genres">All Genres</string>
+    <string name="filters">Filters</string>
+
+    <!-- Download dialog -->
+    <string name="download_play_options">Download &amp; Play Options</string>
+    <string name="choose_how_handle_video">Choose how to handle this video</string>
+    <string name="play_options">Play Options</string>
+    <string name="copy_link">Copy Link</string>
+    <string name="download_browser">Download with Browser</string>
+    <string name="download_adm">Download with ADM</string>
+    <string name="open_vlc">Open in VLC Player</string>
+    <string name="open_mx">Open in MX Player</string>
+    <string name="open_km">Open in KM Player</string>
+    <string name="description_copied">Description copied to clipboard</string>
+
+    <!-- Video player -->
+    <string name="initializing_player">Initializing player…</string>
+    <string name="retrying">Retrying…</string>
+    <string name="playback_speed_normal">Normal</string>
+    <string name="track_selection">Track Selection</string>
+    <string name="audio_tracks">Audio Tracks</string>
+    <string name="subtitles">Subtitles</string>
+    <string name="none">None</string>
+    <string name="no_subtitles">No subtitles available</string>
+
+    <!-- About -->
+    <string name="developed_by">Developed by Hossein Pira</string>
+    <string name="connect_with_us">Connect with us</string>
+    <string name="github_repo">GitHub Repository</string>
+    <string name="telegram_channel">Telegram Channel</string>
+    <string name="developer_telegram">Developer Telegram</string>
+    <string name="developer_email">Developer Email</string>
+    <string name="support_us">Support Us</string>
+    <string name="support_text">If you find CCloud useful, consider supporting the development with a donation.</string>
+    <string name="all_rights_reserved">All rights reserved.</string>
+    <string name="address_copied">%1$s address copied to clipboard</string>
+
+    <!-- Welcome slides -->
+    <string name="welcome_slide_1">Welcome to CCloud</string>
+    <string name="welcome_slide_2">Free &amp; Fast</string>
+    <string name="welcome_slide_3">No Login Required</string>
+    <string name="welcome_slide_4">For Iranian Users</string>
+    <string name="back">Back</string>
+    <string name="favorite">Favorite</string>
+    <string name="play">Play</string>
+    <string name="filter">Filter</string>
+    <string name="sorted_by_year">Sorted by Year</string>
+    <string name="sorted_by_imdb">Sorted by IMDB</string>
+    <string name="error_loading_seasons">Error loading seasons: %1$s</string>
+    <string name="app_logo">App Logo</string>
+    <string name="open_link">Open link</string>
+    <string name="copy_address">Copy address</string>
+    <string name="create_playlist_cd">Create Playlist</string>
+    <string name="delete_all">Delete All</string>
+    <string name="group_options">Group options</string>
+    <string name="more_options">More options</string>
+    <string name="copy_description">Copy description</string>
+    <string name="filter_options">Filter options</string>
+    <string name="rewind_seconds">Rewind %1$d seconds</string>
+    <string name="forward_seconds">Forward %1$d seconds</string>
+    <string name="playback_speed">Playback speed</string>
+    <string name="expand_audio_tracks">Expand audio tracks</string>
+    <string name="expand_subtitle_tracks">Expand subtitle tracks</string>
+    <string name="genre_options">Genre options</string>
+    <string name="unable_open_url">Unable to open URL: %1$s</string>
+    <string name="link_copied">Link copied to clipboard</string>
+    <string name="adm_not_installed">ADM is not installed on this device</string>
+    <string name="vlc_not_installed">VLC Player not installed</string>
+    <string name="mx_not_installed">MX Player not installed</string>
+    <string name="km_not_installed">KM Player not installed</string>
+    <string name="pause">Pause</string>
 </resources>

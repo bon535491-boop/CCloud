@@ -3,6 +3,7 @@ package com.pira.ccloud.utils
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.pira.ccloud.R
 import com.pira.ccloud.VideoPlayerActivity
 
 object DownloadUtils {
@@ -12,7 +13,7 @@ object DownloadUtils {
             context.startActivity(intent)
         } catch (e: Exception) {
             // Show error message when URL cannot be opened
-            android.widget.Toast.makeText(context, "Unable to open URL: ${e.message}", android.widget.Toast.LENGTH_LONG).show()
+            android.widget.Toast.makeText(context, context.getString(R.string.unable_open_url, e.message), android.widget.Toast.LENGTH_LONG).show()
         }
     }
 
@@ -22,7 +23,7 @@ object DownloadUtils {
         clipboard.setPrimaryClip(clip)
         
         // Show a toast or snackbar to indicate success
-        android.widget.Toast.makeText(context, "Link copied to clipboard", android.widget.Toast.LENGTH_SHORT).show()
+        android.widget.Toast.makeText(context, context.getString(R.string.link_copied), android.widget.Toast.LENGTH_SHORT).show()
     }
 
     fun openWithADM(context: Context, url: String) {
@@ -61,11 +62,11 @@ object DownloadUtils {
             
             // If all else fails, show error message
             if (!success) {
-                android.widget.Toast.makeText(context, "ADM is not installed on this device", android.widget.Toast.LENGTH_LONG).show()
+                android.widget.Toast.makeText(context, context.getString(R.string.adm_not_installed), android.widget.Toast.LENGTH_LONG).show()
             }
         } catch (e: Exception) {
             // If ADM is not installed, show error message
-            android.widget.Toast.makeText(context, "ADM is not installed on this device", android.widget.Toast.LENGTH_LONG).show()
+            android.widget.Toast.makeText(context, context.getString(R.string.adm_not_installed), android.widget.Toast.LENGTH_LONG).show()
         }
     }
 
@@ -77,7 +78,7 @@ object DownloadUtils {
             context.startActivity(intent)
         } catch (e: Exception) {
             // If VLC is not installed, show a message
-            android.widget.Toast.makeText(context, "VLC Player not installed", android.widget.Toast.LENGTH_SHORT).show()
+            android.widget.Toast.makeText(context, context.getString(R.string.vlc_not_installed), android.widget.Toast.LENGTH_SHORT).show()
         }
     }
     
@@ -96,7 +97,7 @@ object DownloadUtils {
                 context.startActivity(intent)
             } catch (e2: Exception) {
                 // If MX Player is not installed, show a message
-                android.widget.Toast.makeText(context, "MX Player not installed", android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(context, context.getString(R.string.mx_not_installed), android.widget.Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -133,7 +134,7 @@ object DownloadUtils {
                 success = true
             } catch (e: Exception) {
                 // If all else fails, show error message
-                android.widget.Toast.makeText(context, "KM Player not installed", android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(context, context.getString(R.string.km_not_installed), android.widget.Toast.LENGTH_SHORT).show()
             }
         }
     }

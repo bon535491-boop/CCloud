@@ -109,7 +109,7 @@ fun SearchScreen(
                 },
             placeholder = { 
                 Text(
-                    text = "Search movies and series...",
+                    text = stringResource(R.string.search_hint),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 ) 
             },
@@ -123,7 +123,7 @@ fun SearchScreen(
                 }) {
                     Icon(
                         imageVector = Icons.Default.Search,
-                        contentDescription = "Search",
+                        contentDescription = stringResource(R.string.search),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -136,7 +136,7 @@ fun SearchScreen(
                     }) {
                         Icon(
                             imageVector = Icons.Default.Clear,
-                            contentDescription = "Clear",
+                            contentDescription = stringResource(R.string.clear),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -223,13 +223,13 @@ fun SearchScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "Error: ${viewModel.errorMessage}",
+                            text = stringResource(R.string.search_error, viewModel.errorMessage ?: ""),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.error
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "Please try again",
+                            text = stringResource(R.string.try_again),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -238,7 +238,7 @@ fun SearchScreen(
                             onClick = { viewModel.triggerSearch() },
                             modifier = Modifier.padding(16.dp)
                         ) {
-                            Text("Retry")
+                            Text(stringResource(R.string.retry))
                         }
                     }
                 }
@@ -257,7 +257,7 @@ fun SearchScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "No results found",
+                        text = stringResource(R.string.no_results),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -274,19 +274,19 @@ fun SearchScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Search,
-                            contentDescription = "Search",
+                            contentDescription = stringResource(R.string.search),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(48.dp)
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = "Search for movies and series",
+                            text = stringResource(R.string.search_title),
                             style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "Enter a keyword to start searching",
+                            text = stringResource(R.string.search_hint_empty),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -427,7 +427,7 @@ fun PosterItem(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Star,
-                            contentDescription = "Rating",
+                            contentDescription = stringResource(R.string.rating),
                             tint = Color.Yellow,
                             modifier = Modifier.size(16.dp)
                         )
@@ -459,7 +459,7 @@ fun PosterItem(
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     ) {
                         Text(
-                            text = if (poster.isMovie()) "Movie" else "Series",
+                            text = if (poster.isMovie()) stringResource(R.string.movie_type) else stringResource(R.string.series_type),
                             style = MaterialTheme.typography.bodySmall,
                             color = if (poster.isMovie()) {
                                 MaterialTheme.colorScheme.onPrimary

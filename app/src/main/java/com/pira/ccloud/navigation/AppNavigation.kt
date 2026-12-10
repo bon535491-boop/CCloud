@@ -31,7 +31,8 @@ import androidx.compose.ui.platform.LocalContext
 fun AppNavigation(
     navController: NavHostController,
     onThemeSettingsChanged: (ThemeSettings) -> Unit = {},
-    onFontSettingsChanged: (FontSettings) -> Unit = {} // Add this parameter
+    onFontSettingsChanged: (FontSettings) -> Unit = {}, // Add this parameter
+    onLanguageChanged: (String) -> Unit = {}
 ) {
     val context = LocalContext.current
     val themeManager = ThemeManager(context)
@@ -85,7 +86,7 @@ fun AppNavigation(
             SearchScreen(viewModel = searchViewModel, navController = navController)
         }
         composable(route = AppScreens.Settings.route) {
-            SettingsScreen(onThemeSettingsChanged, onFontSettingsChanged, navController) // Pass font settings callback
+            SettingsScreen(onThemeSettingsChanged, onFontSettingsChanged, navController, onLanguageChanged) // Pass font settings and language callbacks
         }
         composable(route = AppScreens.Favorites.route) {
             FavoritesScreen(navController)

@@ -1,6 +1,8 @@
 package com.pira.ccloud.components
 
 import androidx.compose.foundation.clickable
+import com.pira.ccloud.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,7 +48,7 @@ fun GenreFilterSection(
             .padding(vertical = 8.dp)
     ) {
         Text(
-            text = "Filters",
+            text = stringResource(R.string.filters),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -114,7 +116,7 @@ fun FilterTypeSelector(
                 )
                 Icon(
                     imageVector = Icons.Default.ArrowDropDown,
-                    contentDescription = "Filter options",
+                    contentDescription = stringResource(R.string.filter_options),
                     tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.height(16.dp)
                 )
@@ -125,21 +127,21 @@ fun FilterTypeSelector(
                 onDismissRequest = { expanded = false }
             ) {
                 DropdownMenuItem(
-                    text = { Text("Default") },
+                    text = { Text(stringResource(R.string.sort_default)) },
                     onClick = {
                         onFilterTypeSelected(FilterType.DEFAULT)
                         expanded = false
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("By Year") },
+                    text = { Text(stringResource(R.string.sort_by_year)) },
                     onClick = {
                         onFilterTypeSelected(FilterType.BY_YEAR)
                         expanded = false
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("By IMDB") },
+                    text = { Text(stringResource(R.string.sort_by_imdb)) },
                     onClick = {
                         onFilterTypeSelected(FilterType.BY_IMDB)
                         expanded = false
@@ -160,9 +162,9 @@ fun GenreSelector(
     
     // Find the selected genre title
     val selectedGenreTitle = if (selectedGenreId == 0) {
-        "All Genres"
+        stringResource(R.string.all_genres)
     } else {
-        genres.find { it.id == selectedGenreId }?.title ?: "All Genres"
+        genres.find { it.id == selectedGenreId }?.title ?: stringResource(R.string.all_genres)
     }
     
     Card(
@@ -193,7 +195,7 @@ fun GenreSelector(
                 )
                 Icon(
                     imageVector = Icons.Default.ArrowDropDown,
-                    contentDescription = "Genre options",
+                    contentDescription = stringResource(R.string.genre_options),
                     tint = MaterialTheme.colorScheme.onSecondary,
                     modifier = Modifier.height(16.dp)
                 )
@@ -204,7 +206,7 @@ fun GenreSelector(
                 onDismissRequest = { expanded = false }
             ) {
                 DropdownMenuItem(
-                    text = { Text("All Genres") },
+                    text = { Text(stringResource(R.string.all_genres)) },
                     onClick = {
                         onGenreSelected(0)
                         expanded = false

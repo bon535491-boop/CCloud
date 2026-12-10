@@ -1,6 +1,7 @@
 package com.pira.ccloud.screens
 
 import android.content.Context
+import com.pira.ccloud.R
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.Image
@@ -53,6 +54,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -108,11 +110,11 @@ fun SingleMovieScreen(
                 IconButton(onClick = { navController.popBackStack() }) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back"
+                        contentDescription = stringResource(R.string.back)
                     )
                 }
                 Text(
-                    text = "Movie not found",
+                    text = stringResource(R.string.movie_not_found),
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(top = 16.dp)
@@ -220,8 +222,8 @@ fun MovieDetailsContent(
                 if (showImageDialog) {
                     AlertDialog(
                         onDismissRequest = { showImageDialog = false },
-                        title = { Text("Image Options") },
-                        text = { Text("Choose an action for this image") },
+                        title = { Text(stringResource(R.string.image_options)) },
+                        text = { Text(stringResource(R.string.choose_image_action)) },
                         confirmButton = {
                             TextButton(
                                 onClick = {
@@ -229,14 +231,14 @@ fun MovieDetailsContent(
                                     showImageDialog = false
                                 }
                             ) {
-                                Text("Copy Image URL")
+                                Text(stringResource(R.string.copy_image_url))
                             }
                         },
                         dismissButton = {
                             TextButton(
                                 onClick = { showImageDialog = false }
                             ) {
-                                Text("Cancel")
+                                Text(stringResource(R.string.cancel))
                             }
                         }
                     )
@@ -275,7 +277,7 @@ fun MovieDetailsContent(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Star,
-                            contentDescription = "Rating",
+                            contentDescription = stringResource(R.string.rating),
                             tint = Color.Yellow,
                             modifier = Modifier.size(24.dp)
                         )
@@ -301,7 +303,7 @@ fun MovieDetailsContent(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(R.string.back),
                     tint = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -322,8 +324,8 @@ fun MovieDetailsContent(
             if (showRemoveFavoriteDialog) {
                 AlertDialog(
                     onDismissRequest = { showRemoveFavoriteDialog = false },
-                    title = { Text("Remove from Favorites") },
-                    text = { Text("Are you sure you want to remove this movie from your favorites?") },
+                    title = { Text(stringResource(R.string.remove_from_favorites)) },
+                    text = { Text(stringResource(R.string.remove_movie_from_favorites_confirm)) },
                     confirmButton = {
                         TextButton(
                             onClick = {
@@ -331,17 +333,17 @@ fun MovieDetailsContent(
                                 isFavorite = false
                                 showRemoveFavoriteDialog = false
                                 // Show toast
-                                android.widget.Toast.makeText(context, "Removed from favorites", android.widget.Toast.LENGTH_SHORT).show()
+                                android.widget.Toast.makeText(context, context.getString(R.string.removed_from_favorites), android.widget.Toast.LENGTH_SHORT).show()
                             }
                         ) {
-                            Text("Remove")
+                            Text(stringResource(R.string.remove))
                         }
                     },
                     dismissButton = {
                         TextButton(
                             onClick = { showRemoveFavoriteDialog = false }
                         ) {
-                            Text("Cancel")
+                            Text(stringResource(R.string.cancel))
                         }
                     }
                 )
@@ -372,7 +374,7 @@ fun MovieDetailsContent(
                         StorageUtils.saveFavorite(context, favoriteItem)
                         isFavorite = true
                         // Show toast
-                        android.widget.Toast.makeText(context, "Added to favorites", android.widget.Toast.LENGTH_SHORT).show()
+                        android.widget.Toast.makeText(context, context.getString(R.string.added_to_favorites), android.widget.Toast.LENGTH_SHORT).show()
                     }
                 },
                 modifier = Modifier
@@ -381,7 +383,7 @@ fun MovieDetailsContent(
             ) {
                 Icon(
                     imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                    contentDescription = "Favorite",
+                    contentDescription = stringResource(R.string.favorite),
                     tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -390,7 +392,7 @@ fun MovieDetailsContent(
         // Genres
         if (movie.genres.isNotEmpty()) {
             Text(
-                text = "Genres",
+                text = stringResource(R.string.genres),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
@@ -441,7 +443,7 @@ fun MovieDetailsContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Description",
+                text = stringResource(R.string.description),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
@@ -461,7 +463,7 @@ fun MovieDetailsContent(
         // Sources/Quality options
         if (movie.sources.isNotEmpty()) {
             Text(
-                text = "Available Qualities",
+                text = stringResource(R.string.available_qualities),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
@@ -501,7 +503,7 @@ fun MovieDetailsContent(
                             
                             Icon(
                                 imageVector = Icons.Default.PlayArrow,
-                                contentDescription = "Play",
+                                contentDescription = stringResource(R.string.play),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -548,7 +550,7 @@ fun SourceOptionsDialog(
         },
         text = {
             Text(
-                text = "Choose an action for this video quality",
+                text = stringResource(R.string.choose_video_quality_action),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -566,11 +568,11 @@ fun SourceOptionsDialog(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Download,
-                        contentDescription = "Download",
+                        contentDescription = stringResource(R.string.download),
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Download Options")
+                    Text(stringResource(R.string.download_options))
                 }
                 
                 Button(
@@ -585,11 +587,11 @@ fun SourceOptionsDialog(
                 ) {
                     Icon(
                         imageVector = Icons.Default.PlayArrow,
-                        contentDescription = "Play",
+                        contentDescription = stringResource(R.string.play),
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Play in CCloud")
+                    Text(stringResource(R.string.play_in_ccloud))
                 }
                 
                 // Cancel button moved to the bottom of the dialog
@@ -598,7 +600,7 @@ fun SourceOptionsDialog(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp)
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.cancel))
                 }
             }
         },
