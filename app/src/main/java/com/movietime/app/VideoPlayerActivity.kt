@@ -46,6 +46,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.BrightnessMedium
 import androidx.compose.material.icons.filled.Forward
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay
@@ -350,6 +351,11 @@ fun VideoPlayerScreen(
     var currentPosition by remember { mutableStateOf(0L) }
     var duration by remember { mutableStateOf(0L) }
     var showControls by remember { mutableStateOf(true) }
+    // Screen lock: while locked, taps and double-taps do nothing, the
+    // controls stay hidden, and only a small unlock button is shown.
+    var isLocked by remember { mutableStateOf(false) }
+    val lockLabel = stringResource(R.string.lock)
+    val unlockLabel = stringResource(R.string.unlock)
     var isSeeking by remember { mutableStateOf(false) }
     var playerError by remember { mutableStateOf<String?>(null) }
     var isRetrying by remember { mutableStateOf(false) }
@@ -644,10 +650,11 @@ fun VideoPlayerScreen(
         }
     }
     
-    // Hide controls after a delay
-    LaunchedEffect(showControls, isPlaying) {
+    // Hide controls after a delay (never while the screen is locked:
+    // the unlock button must stay reachable).
+    LaunchedEffect(showControls, isPlaying, isLocked) {
         try {
-            if (showControls && isPlaying) {
+            if (showControls && isPlaying && !isLocked) {
                 delay(3000) // Hide controls after 3 seconds
                 showControls = false
             }
@@ -697,7 +704,9 @@ fun VideoPlayerScreen(
             .pointerInput(Unit) {
                 try {
                     detectTapGestures(
-                        onDoubleTap = { offset -> 
+                        onDoubleTap = { offset ->
+                            // Locked: no seeking, no indicators.
+                            if (isLocked) return@detectTapGestures
                             // Calculate if the tap is on the left or right side
                             val screenWidth = size.width
                             val tapX = offset.x
@@ -761,7 +770,11 @@ fun VideoPlayerScreen(
                             }
                         },
                         onTap = {
-                            showControls = !showControls
+                            // Locked: tapping does nothing; only the unlock
+                            // button (which consumes its own taps) works.
+                            if (!isLocked) {
+                                showControls = !showControls
+                            }
                             // Reset the auto-hide timer when controls are shown
                             if (showControls && isPlaying) {
                                 // The LaunchedEffect above will handle the auto-hide
@@ -881,18 +894,48 @@ fun VideoPlayerScreen(
             }
         }
         
+        // Screen locked: hide every control and show only a small
+        // unlock button (top corner). It stays visible even after the
+        // controls auto-hide, so the user can always unlock.
+        if (isLocked) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
+                contentAlignment = Alignment.TopEnd
+            ) {
+                IconButton(
+                    onClick = { isLocked = false },
+                    modifier = Modifier
+                        .size(48.dp)
+                        .background(
+                            color = Color.Black.copy(alpha = 0.7f),
+                            shape = androidx.compose.foundation.shape.CircleShape
+                        )
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Lock,
+                        contentDescription = unlockLabel,
+                        tint = Color.White
+                    )
+                }
+            }
+        }
+
         // Custom controls overlay
-        if (showControls) {
+        if (showControls && !isLocked) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(Color.Black.copy(alpha = 0.5f))
             ) {
-                // Top bar with back button and settings
-                Box(
+                // Top bar with back button, lock button and settings
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp)
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(
                         onClick = onBack,
@@ -909,23 +952,46 @@ fun VideoPlayerScreen(
                             tint = Color.White
                         )
                     }
-                    
-                    // Settings button in top right corner
-                    IconButton(
-                        onClick = { showTrackSelectionDialog = true },
-                        modifier = Modifier
-                            .size(48.dp)
-                            .background(
-                                color = Color.Black.copy(alpha = 0.7f),
-                                shape = androidx.compose.foundation.shape.CircleShape
+
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        // Lock button: hides all controls until unlocked.
+                        IconButton(
+                            onClick = {
+                                isLocked = true
+                                showControls = false
+                            },
+                            modifier = Modifier
+                                .size(48.dp)
+                                .background(
+                                    color = Color.Black.copy(alpha = 0.7f),
+                                    shape = androidx.compose.foundation.shape.CircleShape
+                                )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Lock,
+                                contentDescription = lockLabel,
+                                tint = Color.White
                             )
-                            .align(Alignment.TopEnd)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Settings,
-                            contentDescription = stringResource(R.string.settings),
-                            tint = Color.White
-                        )
+                        }
+
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        // Settings button
+                        IconButton(
+                            onClick = { showTrackSelectionDialog = true },
+                            modifier = Modifier
+                                .size(48.dp)
+                                .background(
+                                    color = Color.Black.copy(alpha = 0.7f),
+                                    shape = androidx.compose.foundation.shape.CircleShape
+                                )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Settings,
+                                contentDescription = stringResource(R.string.settings),
+                                tint = Color.White
+                            )
+                        }
                     }
                 }
                 

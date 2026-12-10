@@ -166,6 +166,8 @@ fun GenreSelector(
         genres.find { it.id == selectedGenreId }?.title ?: stringResource(R.string.all_genres)
     }
     
+    // Gray pill (like the mockup's unselected chips); the sort pill
+    // stays filled with the primary color.
     Card(
         modifier = Modifier
             .width(150.dp)
@@ -173,7 +175,7 @@ fun GenreSelector(
             .clickable { expanded = true },
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondary
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
@@ -189,13 +191,13 @@ fun GenreSelector(
                 Text(
                     text = selectedGenreTitle,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.Bold
                 )
                 Icon(
                     imageVector = Icons.Default.ArrowDropDown,
                     contentDescription = stringResource(R.string.genre_options),
-                    tint = MaterialTheme.colorScheme.onSecondary,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.height(16.dp)
                 )
             }

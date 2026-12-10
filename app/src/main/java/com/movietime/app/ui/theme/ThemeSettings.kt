@@ -15,12 +15,14 @@ enum class ThemeMode {
     LIGHT, DARK, SYSTEM
 }
 
-// Default colors
-val defaultPrimaryColor = Color(0xFFE50914) // MovieTime red
+// Default colors: the bright sky-light theme uses sky blue as its
+// default accent; the dark theme keeps the MovieTime red identity.
+val defaultPrimaryColor = Color(0xFF0284C7) // Sky blue
 // Removed defaultSecondaryColor as it's no longer used
 
 // Predefined color options
 val colorOptions = listOf(
+    Color(0xFF0284C7), // Sky blue (default)
     Color(0xFFE50914), // MovieTime red
     Color(0xFFB81D24), // Dark red
     Color(0xFFFF6D00), // Orange

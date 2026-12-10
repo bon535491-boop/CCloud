@@ -43,10 +43,17 @@ class MoviesViewModel : ViewModel() {
     
     var selectedFilterType by mutableStateOf(FilterType.DEFAULT)
         private set
-    
+
+    // Newest movies for the featured carousel, loaded independently of
+    // the grid's genre/filter: the server /year/ endpoint sorts by year
+    // descending, so freshly released movies show up here on their own.
+    var featuredMovies by mutableStateOf<List<Movie>>(emptyList())
+        private set
+
     init {
         loadGenres()
         loadMovies()
+        loadFeaturedMovies()
     }
     
     fun loadGenres() {
@@ -105,6 +112,22 @@ class MoviesViewModel : ViewModel() {
         }
     }
     
+    fun loadFeaturedMovies() {
+        viewModelScope.launch {
+            try {
+                // All genres (0), sorted by year descending, first page only.
+                val newest = repository.getMovies(0, 0, FilterType.BY_YEAR)
+                    .filter { movie -> LanguageUtils.shouldDisplayTitle(movie.title) }
+                    .take(5)
+                featuredMovies = newest
+            } catch (e: Exception) {
+                // Leave featuredMovies empty; the screen falls back to the
+                // grid's own top movies so the carousel still shows.
+                featuredMovies = emptyList()
+            }
+        }
+    }
+
     fun loadMoreMovies() {
         if (!isLoading && !isLoadingMore && canLoadMore) {
             loadMovies(currentPage + 1)

@@ -7,6 +7,9 @@
     <string name="loading_anime">در حال بارگذاری انیمه…</string>
     <string name="failed_load_anime">بارگذاری انیمه ناموفق بود</string>
     <string name="featured">پیشنهاد ویژه</string>
+    <string name="new">جدید</string>
+    <string name="lock">قفل</string>
+    <string name="unlock">باز کردن قفل</string>
     <string name="about_text">مووی‌تایم برنامه‌ای رایگان برای کشف و تماشای فیلم، سریال و انیمه است.</string>
     <string name="search">جستجو</string>
     <string name="settings">تنظیمات</string>

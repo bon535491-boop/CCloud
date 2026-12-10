@@ -12,8 +12,14 @@ val MovieTimeDarkSurface = Color(0xFF16161D)
 val MovieTimeDarkSurfaceVariant = Color(0xFF23232E)
 val MovieTimeDarkOnSurfaceVariant = Color(0xFFC9C9D1)
 
+// MovieTime sky-light palette (bright sky theme): sky blue primary,
+// white background, light gray-blue surfaces, dark navy text.
+val MovieTimeSky = Color(0xFF0284C7)
+val MovieTimeSkyDark = Color(0xFF0369A1)
+val MovieTimeSkyLight = Color(0xFF38BDF8)
+
 val MovieTimeLightBackground = Color(0xFFFFFFFF)
 val MovieTimeLightSurface = Color(0xFFFFFFFF)
-val MovieTimeLightSurfaceVariant = Color(0xFFF2F2F5)
-val MovieTimeLightOnSurface = Color(0xFF141419)
-val MovieTimeLightOnSurfaceVariant = Color(0xFF5A5A64)
+val MovieTimeLightSurfaceVariant = Color(0xFFF1F5F9)
+val MovieTimeLightOnSurface = Color(0xFF0F172A)
+val MovieTimeLightOnSurfaceVariant = Color(0xFF475569)

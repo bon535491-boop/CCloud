@@ -125,10 +125,12 @@ private val DarkColorScheme = darkColorScheme(
     onSurfaceVariant = MovieTimeDarkOnSurfaceVariant
 )
 
+// Bright sky-light scheme: white background, light gray-blue surfaces,
+// dark navy text, sky blue primary — matches the "روشن آسمانی" mockup.
 private val LightColorScheme = lightColorScheme(
-    primary = MovieTimeRed,
-    secondary = MovieTimeRedDark,
-    tertiary = MovieTimeRedLight,
+    primary = MovieTimeSky,
+    secondary = MovieTimeSkyDark,
+    tertiary = MovieTimeSkyLight,
     background = MovieTimeLightBackground,
     surface = MovieTimeLightSurface,
     surfaceVariant = MovieTimeLightSurfaceVariant,
@@ -156,11 +158,19 @@ fun MovieTimeTheme(
     // Load font family based on font settings
     val fontFamily = FontManager.loadFontFamily(context, fontSettings.fontType)
 
-    // The user can pick a custom accent color in Settings; it replaces the
-    // red primary while the cinematic near-black / white backgrounds stay.
-    // Dynamic (wallpaper) colors are deliberately not used so MovieTime
-    // always keeps its own red identity.
-    val colorScheme = if (themeSettings.primaryColor != defaultPrimaryColor) {
+    // The user can pick a custom accent color in Settings; it replaces
+    // the default primary while the cinematic near-black (dark) / white
+    // (light) backgrounds stay. Dynamic (wallpaper) colors are
+    // deliberately not used so MovieTime always keeps its own identity:
+    // red in dark mode, sky blue in light mode.
+    //
+    // The saved accent is the old red default for installs from before
+    // the sky-light theme: treat that red as "no custom accent" too, so
+    // the light theme turns sky blue for those users as well. Anyone who
+    // picked a different color in Settings keeps that color.
+    val hasCustomAccent = themeSettings.primaryColor != defaultPrimaryColor &&
+        themeSettings.primaryColor != MovieTimeRed
+    val colorScheme = if (hasCustomAccent) {
         if (darkTheme) {
             darkColorScheme(
                 primary = themeSettings.primaryColor,

@@ -7,6 +7,9 @@
     <string name="loading_anime">Loading Anime…</string>
     <string name="failed_load_anime">Failed to load anime</string>
     <string name="featured">Featured</string>
+    <string name="new">New</string>
+    <string name="lock">Lock</string>
+    <string name="unlock">Unlock</string>
     <string name="about_text">MovieTime is a free app to discover and watch movies, series and anime.</string>
     <string name="search">Search</string>
     <string name="settings">Settings</string>

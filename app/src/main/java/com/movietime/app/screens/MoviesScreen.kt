@@ -94,6 +94,12 @@ fun MoviesScreen(
     val selectedGenreId = viewModel.selectedGenreId
     val selectedFilterType = viewModel.selectedFilterType
     
+    // Featured carousel shows the newest movies (loaded independently
+    // by year); while they are still loading, or if that request fails,
+    // it falls back to the grid's own top movies so it never disappears.
+    val featuredMovies = viewModel.featuredMovies
+    val carouselMovies = if (featuredMovies.isNotEmpty()) featuredMovies else movies
+
     LaunchedEffect(Unit) {
         if (movies.isEmpty()) {
             viewModel.loadMovies()
@@ -125,11 +131,11 @@ fun MoviesScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Featured carousel (top 5 movies), full width
-                if (movies.isNotEmpty()) {
+                // Featured carousel (newest 5 movies), full width
+                if (carouselMovies.isNotEmpty()) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         FeaturedCarousel(
-                            movies = movies,
+                            movies = carouselMovies,
                             navController = navController
                         )
                     }
@@ -197,7 +203,7 @@ fun MoviesScreen(
     }
 }
 
-// Auto-scrolling featured carousel: the top 5 movies, one per page.
+// Auto-scrolling featured carousel: the newest 5 movies, one per page.
 // Advances every 4 seconds; auto-advance pauses while the user is
 // dragging (DragInteraction) and resumes when the drag ends. Page dots
 // below show the current page. Tapping a page or its play button opens
@@ -290,6 +296,7 @@ fun FeaturedHero(
     val context = LocalContext.current
     val playLabel = stringResource(R.string.play)
     val featuredLabel = stringResource(R.string.featured)
+    val newLabel = stringResource(R.string.new)
     val ratingLabel = stringResource(R.string.rating)
 
     Box(
@@ -335,12 +342,31 @@ fun FeaturedHero(
                 .fillMaxWidth()
                 .padding(start = 20.dp, end = 20.dp, bottom = 20.dp)
         ) {
-            Text(
-                text = featuredLabel,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
+            // "New" badge (blue pill, like the mockup) next to the
+            // featured label.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.primary)
+                        .padding(horizontal = 8.dp, vertical = 3.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = newLabel,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = featuredLabel,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
 
             Spacer(modifier = Modifier.height(4.dp))
 
