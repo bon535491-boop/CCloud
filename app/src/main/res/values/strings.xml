@@ -176,7 +176,6 @@
     <string name="open_vlc">Open in VLC Player</string>
     <string name="open_mx">Open in MX Player</string>
     <string name="open_km">Open in KM Player</string>
-    <string name="description_copied">Description copied to clipboard</string>
 
     <!-- Video player -->
     <string name="initializing_player">Initializing player…</string>
@@ -208,7 +207,6 @@
     <string name="delete_all">Delete All</string>
     <string name="group_options">Group options</string>
     <string name="more_options">More options</string>
-    <string name="copy_description">Copy description</string>
     <string name="filter_options">Filter options</string>
     <string name="rewind_seconds">Rewind %1$d seconds</string>
     <string name="forward_seconds">Forward %1$d seconds</string>

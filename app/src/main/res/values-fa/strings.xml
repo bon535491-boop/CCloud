@@ -176,7 +176,6 @@
     <string name="open_vlc">باز کردن در VLC</string>
     <string name="open_mx">باز کردن در MX Player</string>
     <string name="open_km">باز کردن در KM Player</string>
-    <string name="description_copied">توضیحات در حافظهٔ موقت کپی شد</string>
 
     <!-- Video player -->
     <string name="initializing_player">در حال آماده‌سازی پخش‌کننده…</string>
@@ -208,7 +207,6 @@
     <string name="delete_all">حذف همه</string>
     <string name="group_options">گزینه‌های گروه</string>
     <string name="more_options">گزینه‌های بیشتر</string>
-    <string name="copy_description">کپی توضیحات</string>
     <string name="filter_options">گزینه‌های فیلتر</string>
     <string name="rewind_seconds">عقب‌گرد %1$d ثانیه</string>
     <string name="forward_seconds">جلو رفتن %1$d ثانیه</string>
