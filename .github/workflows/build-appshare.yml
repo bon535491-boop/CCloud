@@ -74,16 +74,16 @@ jobs:
 
       - name: Decode Keystore
         run: |
-          if [ -n "${{ secrets.KEY_STORE }}" ]; then
-            echo "${{ secrets.KEY_STORE }}" | base64 --decode > app/keystore.jks
+          if [ -n "${{ secrets.KEYSTORE_ENC_PASS }}" ]; then
+            base64 --decode app/keystore.enc.b64 | openssl enc -d -aes-256-cbc -pbkdf2 -iter 100000 -pass "pass:${{ secrets.KEYSTORE_ENC_PASS }}" > app/keystore.jks
+            keytool -list -keystore app/keystore.jks -storepass "${{ secrets.KEY_STORE_PASSWORD }}" -alias "${{ secrets.KEY_ALIAS }}" > /dev/null
           else
             rm -f app/keystore.jks
           fi
-        continue-on-error: true
 
       - name: Create keystore properties file
         run: |
-          if [ -n "${{ secrets.KEY_STORE }}" ]; then
+          if [ -n "${{ secrets.KEYSTORE_ENC_PASS }}" ]; then
             echo "storePassword=${{ secrets.KEY_STORE_PASSWORD }}" > key.properties
             echo "keyPassword=${{ secrets.KEY_PASSWORD }}" >> key.properties
             echo "keyAlias=${{ secrets.KEY_ALIAS }}" >> key.properties
