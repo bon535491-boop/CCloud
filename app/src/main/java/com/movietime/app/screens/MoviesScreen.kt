@@ -78,6 +78,7 @@ import com.movietime.app.components.NetworkErrorScreen
 import com.movietime.app.data.model.Genre
 import com.movietime.app.data.model.Movie
 import com.movietime.app.ui.movies.MoviesViewModel
+import com.movietime.app.utils.DailySuggestions
 import com.movietime.app.utils.DeviceUtils
 import com.movietime.app.utils.StorageUtils
 import kotlinx.coroutines.delay
@@ -205,18 +206,19 @@ fun MoviesScreen(
     }
 }
 
-// Auto-scrolling featured carousel: the newest 10 movies, one per page.
-// Advances every 4 seconds; auto-advance pauses while the user is
-// dragging (DragInteraction) and resumes when the drag ends. Page dots
-// below show the current page. Tapping a page or its play button opens
-// that movie's detail screen. Shows nothing when there are no movies.
+// Auto-scrolling featured carousel: 5 daily suggestions — the newest and
+// best-rated movies, picked fresh every day. Advances every 4 seconds;
+// auto-advance pauses while the user is dragging (DragInteraction) and
+// resumes when the drag ends. Page dots below show the current page.
+// Tapping a page or its play button opens that movie's detail screen.
+// Shows nothing when there are no movies.
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun FeaturedCarousel(
     movies: List<Movie>,
     navController: NavController? = null
 ) {
-    val featuredMovies = movies.take(10)
+    val featuredMovies = DailySuggestions.pickDaily(movies, 5)
     if (featuredMovies.isEmpty()) return
 
     val pagerState = rememberPagerState(pageCount = { featuredMovies.size })

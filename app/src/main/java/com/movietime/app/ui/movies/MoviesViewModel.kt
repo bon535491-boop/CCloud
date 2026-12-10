@@ -10,6 +10,7 @@ import com.movietime.app.data.model.Genre
 import com.movietime.app.data.model.Movie
 import com.movietime.app.data.repository.GenreRepository
 import com.movietime.app.data.repository.MovieRepository
+import com.movietime.app.utils.DailySuggestions
 import com.movietime.app.utils.LanguageUtils
 import kotlinx.coroutines.launch
 
@@ -115,11 +116,14 @@ class MoviesViewModel : ViewModel() {
     fun loadFeaturedMovies() {
         viewModelScope.launch {
             try {
-                // All genres (0), sorted by year descending, first page only.
+                // Newest first, plus top rated: the pool for the daily pick.
                 val newest = repository.getMovies(0, 0, FilterType.BY_YEAR)
                     .filter { movie -> LanguageUtils.shouldDisplayTitle(movie.title) }
-                    .take(10)
-                featuredMovies = newest
+                val topRated = repository.getMovies(0, 0, FilterType.BY_IMDB)
+                    .filter { movie -> LanguageUtils.shouldDisplayTitle(movie.title) }
+                val pool = (newest + topRated).distinctBy { it.id }
+                // 5 suggestions a day: newest year + highest rating, fresh daily.
+                featuredMovies = DailySuggestions.pickDaily(pool, 5)
             } catch (e: Exception) {
                 // Leave featuredMovies empty; the screen falls back to the
                 // grid's own top movies so the carousel still shows.

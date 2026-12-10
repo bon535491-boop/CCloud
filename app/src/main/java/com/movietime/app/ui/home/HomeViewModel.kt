@@ -9,6 +9,7 @@ import com.movietime.app.data.model.FilterType
 import com.movietime.app.data.model.Movie
 import com.movietime.app.data.repository.GenreRepository
 import com.movietime.app.data.repository.MovieRepository
+import com.movietime.app.utils.DailySuggestions
 import com.movietime.app.utils.LanguageUtils
 import kotlinx.coroutines.launch
 
@@ -51,12 +52,17 @@ class HomeViewModel : ViewModel() {
                 // descending, so freshly released movies show up here.
                 val newest = repository.getMovies(0, 0, FilterType.BY_YEAR)
                     .filter { movie -> LanguageUtils.shouldDisplayTitle(movie.title) }
-                suggestion = newest.firstOrNull()
 
                 // Trending: top by IMDb.
-                trendingMovies = repository.getMovies(0, 0, FilterType.BY_IMDB)
+                val topRated = repository.getMovies(0, 0, FilterType.BY_IMDB)
                     .filter { movie -> LanguageUtils.shouldDisplayTitle(movie.title) }
-                    .take(10)
+                trendingMovies = topRated.take(10)
+
+                // Today's suggestion: one of the 5 daily picks (newest year +
+                // highest rating, fresh every day) — never the same movie
+                // two days in a row unless the pool is tiny.
+                suggestion = DailySuggestions.pickDaily(newest + topRated, 5).firstOrNull()
+                    ?: newest.firstOrNull()
 
                 // Action: resolve the genre at runtime, fall back to the
                 // newest movies when no action genre is found.
