@@ -1,7 +1,13 @@
 <resources>
-    <string name="app_name">CCloud</string>
+    <string name="app_name">مووی‌تایم</string>
     <string name="movies">فیلم‌ها</string>
     <string name="series">سریال‌ها</string>
+    <string name="anime">انیمه</string>
+    <string name="anime_not_available">انیمه در حال حاضر در دسترس نیست. لطفاً بعداً دوباره تلاش کنید.</string>
+    <string name="loading_anime">در حال بارگذاری انیمه…</string>
+    <string name="failed_load_anime">بارگذاری انیمه ناموفق بود</string>
+    <string name="featured">پیشنهاد ویژه</string>
+    <string name="about_text">مووی‌تایم برنامه‌ای رایگان برای کشف و تماشای فیلم، سریال و انیمه است.</string>
     <string name="search">جستجو</string>
     <string name="settings">تنظیمات</string>
     <string name="about">درباره</string>
@@ -47,9 +53,7 @@
     <string name="tap_clear_watched">برای پاک کردن همهٔ علامت‌های تماشاشده ضربه بزنید</string>
 
     <!-- About / updates / reset -->
-    <string name="about_description">دربارهٔ CCloud و توسعه‌دهندهٔ آن بیشتر بدانید</string>
-    <string name="check_updates">بررسی به‌روزرسانی</string>
-    <string name="check_updates_description">آخرین نسخهٔ برنامه را بررسی کنید</string>
+    <string name="about_description">دربارهٔ مووی‌تایم بیشتر بدانید</string>
     <string name="reset_defaults">بازنشانی به پیش‌فرض</string>
     <string name="reset_defaults_description">برای بازنشانی همهٔ تنظیمات به مقادیر پیش‌فرض ضربه بزنید</string>
     <string name="reset_settings">بازنشانی تنظیمات</string>
@@ -59,15 +63,9 @@
     <string name="clear_watched_episodes">پاک کردن قسمت‌های تماشاشده</string>
     <string name="clear_watched_confirm">مطمئن هستید که می‌خواهید همهٔ علامت‌های قسمت‌های تماشاشده را پاک کنید؟ این کار قابل بازگشت نیست.</string>
     <string name="clear_all">پاک کردن همه</string>
-    <string name="update_available">به‌روزرسانی موجود است</string>
-    <string name="update_available_text">نسخهٔ جدیدی از برنامه موجود است. می‌خواهید همین حالا دانلود کنید؟</string>
     <string name="download">دانلود</string>
-    <string name="later">بعداً</string>
     <string name="watched_cleared">حافظهٔ قسمت‌های تماشاشده پاک شد</string>
     <string name="error_clearing_cache">خطا در پاک کردن حافظهٔ پنهان</string>
-    <string name="app_up_to_date">برنامه به‌روز است</string>
-    <string name="unable_check_updates">امکان بررسی به‌روزرسانی وجود ندارد</string>
-    <string name="error_checking_updates">خطا در بررسی به‌روزرسانی</string>
 
     <!-- Common -->
     <string name="collapse">جمع کردن</string>
@@ -146,10 +144,9 @@
     <string name="available_qualities">کیفیت‌های موجود</string>
     <string name="choose_video_quality_action">یک عمل برای این کیفیت ویدیو انتخاب کنید</string>
     <string name="download_options">گزینه‌های دانلود</string>
-    <string name="play_in_ccloud">پخش در CCloud</string>
+    <string name="play_in_movietime">پخش در مووی‌تایم</string>
     <string name="play_quality">پخش %1$s</string>
     <string name="rating">امتیاز</string>
-    <string name="checking">در حال بررسی</string>
     <string name="seasons">فصل‌ها</string>
     <string name="no_seasons">فصلی موجود نیست</string>
     <string name="episode_title">قسمت: %1$s</string>
@@ -189,19 +186,10 @@
     <string name="no_subtitles">زیرنویسی موجود نیست</string>
 
     <!-- About -->
-    <string name="developed_by">توسعه‌دهنده: حسین پیرا</string>
-    <string name="connect_with_us">با ما در ارتباط باشید</string>
-    <string name="github_repo">مخزن گیت‌هاب</string>
-    <string name="telegram_channel">کانال تلگرام</string>
-    <string name="developer_telegram">تلگرام توسعه‌دهنده</string>
-    <string name="developer_email">ایمیل توسعه‌دهنده</string>
-    <string name="support_us">حمایت از ما</string>
-    <string name="support_text">اگر CCloud برای شما مفید است، با یک کمک مالی از توسعهٔ آن حمایت کنید.</string>
     <string name="all_rights_reserved">همهٔ حقوق محفوظ است.</string>
-    <string name="address_copied">نشانی %1$s در حافظهٔ موقت کپی شد</string>
 
     <!-- Welcome slides -->
-    <string name="welcome_slide_1">به CCloud خوش آمدید</string>
+    <string name="welcome_slide_1">به مووی‌تایم خوش آمدید</string>
     <string name="welcome_slide_2">رایگان و سریع</string>
     <string name="welcome_slide_3">بدون نیاز به ورود</string>
     <string name="welcome_slide_4">برای کاربران ایرانی</string>
@@ -213,8 +201,6 @@
     <string name="sorted_by_imdb">مرتب‌شده بر اساس IMDb</string>
     <string name="error_loading_seasons">خطا در بارگذاری فصل‌ها: %1$s</string>
     <string name="app_logo">لوگوی برنامه</string>
-    <string name="open_link">باز کردن پیوند</string>
-    <string name="copy_address">کپی نشانی</string>
     <string name="create_playlist_cd">ایجاد لیست پخش</string>
     <string name="delete_all">حذف همه</string>
     <string name="group_options">گزینه‌های گروه</string>

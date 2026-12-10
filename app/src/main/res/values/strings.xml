@@ -1,7 +1,13 @@
 <resources>
-    <string name="app_name">CCloud</string>
+    <string name="app_name">MovieTime</string>
     <string name="movies">Movies</string>
     <string name="series">Series</string>
+    <string name="anime">Anime</string>
+    <string name="anime_not_available">Anime is not available right now. Please try again later.</string>
+    <string name="loading_anime">Loading Anime…</string>
+    <string name="failed_load_anime">Failed to load anime</string>
+    <string name="featured">Featured</string>
+    <string name="about_text">MovieTime is a free app to discover and watch movies, series and anime.</string>
     <string name="search">Search</string>
     <string name="settings">Settings</string>
     <string name="about">About</string>
@@ -47,9 +53,7 @@
     <string name="tap_clear_watched">Tap to clear all watched episode marks</string>
 
     <!-- About / updates / reset -->
-    <string name="about_description">Learn more about CCloud and its developer</string>
-    <string name="check_updates">Check for Updates</string>
-    <string name="check_updates_description">Check for the latest version of the app</string>
+    <string name="about_description">Learn more about MovieTime</string>
     <string name="reset_defaults">Reset to Defaults</string>
     <string name="reset_defaults_description">Tap to reset all settings to default values</string>
     <string name="reset_settings">Reset Settings</string>
@@ -59,15 +63,9 @@
     <string name="clear_watched_episodes">Clear Watched Episodes</string>
     <string name="clear_watched_confirm">Are you sure you want to clear all watched episode marks? This action cannot be undone.</string>
     <string name="clear_all">Clear All</string>
-    <string name="update_available">Update Available</string>
-    <string name="update_available_text">A new version of the app is available. Would you like to download it now?</string>
     <string name="download">Download</string>
-    <string name="later">Later</string>
     <string name="watched_cleared">Watched episodes cache cleared</string>
     <string name="error_clearing_cache">Error clearing cache</string>
-    <string name="app_up_to_date">App is up to date</string>
-    <string name="unable_check_updates">Unable to check for updates</string>
-    <string name="error_checking_updates">Error checking for updates</string>
 
     <!-- Common -->
     <string name="collapse">Collapse</string>
@@ -146,10 +144,9 @@
     <string name="available_qualities">Available Qualities</string>
     <string name="choose_video_quality_action">Choose an action for this video quality</string>
     <string name="download_options">Download Options</string>
-    <string name="play_in_ccloud">Play in CCloud</string>
+    <string name="play_in_movietime">Play in MovieTime</string>
     <string name="play_quality">Play %1$s</string>
     <string name="rating">Rating</string>
-    <string name="checking">Checking</string>
     <string name="seasons">Seasons</string>
     <string name="no_seasons">No seasons available</string>
     <string name="episode_title">Episode: %1$s</string>
@@ -189,19 +186,10 @@
     <string name="no_subtitles">No subtitles available</string>
 
     <!-- About -->
-    <string name="developed_by">Developed by Hossein Pira</string>
-    <string name="connect_with_us">Connect with us</string>
-    <string name="github_repo">GitHub Repository</string>
-    <string name="telegram_channel">Telegram Channel</string>
-    <string name="developer_telegram">Developer Telegram</string>
-    <string name="developer_email">Developer Email</string>
-    <string name="support_us">Support Us</string>
-    <string name="support_text">If you find CCloud useful, consider supporting the development with a donation.</string>
     <string name="all_rights_reserved">All rights reserved.</string>
-    <string name="address_copied">%1$s address copied to clipboard</string>
 
     <!-- Welcome slides -->
-    <string name="welcome_slide_1">Welcome to CCloud</string>
+    <string name="welcome_slide_1">Welcome to MovieTime</string>
     <string name="welcome_slide_2">Free &amp; Fast</string>
     <string name="welcome_slide_3">No Login Required</string>
     <string name="welcome_slide_4">For Iranian Users</string>
@@ -213,8 +201,6 @@
     <string name="sorted_by_imdb">Sorted by IMDB</string>
     <string name="error_loading_seasons">Error loading seasons: %1$s</string>
     <string name="app_logo">App Logo</string>
-    <string name="open_link">Open link</string>
-    <string name="copy_address">Copy address</string>
     <string name="create_playlist_cd">Create Playlist</string>
     <string name="delete_all">Delete All</string>
     <string name="group_options">Group options</string>
