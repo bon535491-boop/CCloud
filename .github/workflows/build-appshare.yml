@@ -1,4 +1,6 @@
 name: Build and Release CCloud
+permissions:
+  contents: write
 
 on:
   push:
