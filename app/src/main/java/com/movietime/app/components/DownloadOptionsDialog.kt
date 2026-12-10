@@ -163,7 +163,7 @@ fun DownloadOptionsDialog(
             }
         },
         containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         tonalElevation = 6.dp
     )
 }

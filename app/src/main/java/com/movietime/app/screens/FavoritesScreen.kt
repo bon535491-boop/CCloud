@@ -849,7 +849,7 @@ fun FavoriteItemCard(
                 modifier = Modifier
                     .height(80.dp)
                     .width(60.dp)
-                    .clip(RoundedCornerShape(8.dp)),
+                    .clip(RoundedCornerShape(12.dp)),
                 contentScale = ContentScale.Crop
             )
             

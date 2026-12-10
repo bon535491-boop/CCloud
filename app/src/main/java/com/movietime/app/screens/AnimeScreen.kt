@@ -28,6 +28,7 @@ import androidx.navigation.NavController
 import com.movietime.app.R
 import com.movietime.app.components.FilterTypeSelector
 import com.movietime.app.components.MovieTimeLogo
+import com.movietime.app.components.NetworkErrorScreen
 import com.movietime.app.ui.anime.AnimeViewModel
 
 @Composable
@@ -155,38 +156,11 @@ fun AnimeErrorScreen(
     errorMessage: String,
     onRetry: () -> Unit
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = stringResource(R.string.failed_load_anime),
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
-
-        Text(
-            text = errorMessage,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 16.dp)
-        )
-
-        Button(
-            onClick = onRetry,
-            modifier = Modifier.padding(top = 8.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Refresh,
-                contentDescription = stringResource(R.string.retry),
-                modifier = Modifier.size(16.dp)
-            )
-            Spacer(modifier = Modifier.size(8.dp))
-            Text(stringResource(R.string.retry))
-        }
-    }
+    // Shared designed error page: shows the offline graphic when the
+    // device is offline or the failure looks like a network error.
+    NetworkErrorScreen(
+        errorMessage = errorMessage,
+        onRetry = onRetry,
+        titleRes = R.string.failed_load_anime
+    )
 }

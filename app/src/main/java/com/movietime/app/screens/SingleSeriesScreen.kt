@@ -281,7 +281,7 @@ fun SourceOptionsDialog(
             }
         },
         containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         tonalElevation = 6.dp
     )
 }
@@ -381,7 +381,7 @@ fun DownloadMenu(
                 }
             },
             containerColor = MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(16.dp),
             tonalElevation = 6.dp
         )
     }
@@ -463,7 +463,7 @@ fun SeriesDetailsContent(
                         contentDescription = series.title,
                         modifier = Modifier
                             .height(200.dp)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(12.dp))
                             .clickable { showFullScreenImage = true },
                         contentScale = ContentScale.Fit
                     )
@@ -868,7 +868,7 @@ fun EpisodeItem(
                             contentDescription = episode.title,
                             modifier = Modifier
                                 .size(60.dp)
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(RoundedCornerShape(12.dp))
                                 .clickable { onImageClick(episode.image) },
                             contentScale = ContentScale.Crop
                         )
@@ -881,7 +881,7 @@ fun EpisodeItem(
                                     .align(Alignment.TopEnd)
                                     .background(
                                         color = MaterialTheme.colorScheme.primary,
-                                        shape = RoundedCornerShape(10.dp)
+                                        shape = RoundedCornerShape(12.dp)
                                     ),
                                 contentAlignment = Alignment.Center
                             ) {

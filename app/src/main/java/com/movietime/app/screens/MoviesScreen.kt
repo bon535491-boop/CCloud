@@ -74,6 +74,7 @@ import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
 import com.movietime.app.components.GenreFilterSection
 import com.movietime.app.components.MovieTimeLogo
+import com.movietime.app.components.NetworkErrorScreen
 import com.movietime.app.data.model.Genre
 import com.movietime.app.data.model.Movie
 import com.movietime.app.ui.movies.MoviesViewModel
@@ -129,7 +130,7 @@ fun MoviesScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 // Featured carousel (newest 5 movies), full width
                 if (carouselMovies.isNotEmpty()) {
@@ -194,9 +195,10 @@ fun MoviesScreen(
                     }
                 }
 
-                // Add a small spacer at the bottom to avoid excessive padding
+                // Airy bottom spacing so the last row does not crowd the
+                // bottom navigation (matches the 16dp section gaps above).
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
                 }
             }
         }
@@ -471,7 +473,7 @@ fun LoadingScreen() {
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 items(6) { // Show 6 loading placeholders
                     ShimmerMovieItem(shimmerColor, shimmerColorShade)
@@ -526,7 +528,7 @@ fun ShimmerMovieItem(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(180.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(12.dp))
                     .background(brush)
             )
             
@@ -736,40 +738,13 @@ fun ErrorScreen(
     errorMessage: String,
     onRetry: () -> Unit
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center
-    ) {
-        Text(
-            text = stringResource(R.string.failed_load_movies),
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
-        
-        Text(
-            text = errorMessage,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 16.dp)
-        )
-        
-        Button(
-            onClick = onRetry,
-            modifier = Modifier.padding(top = 8.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Refresh,
-                contentDescription = stringResource(R.string.retry),
-                modifier = Modifier.size(16.dp)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(stringResource(R.string.retry))
-        }
-    }
+    // Shared designed error page: shows the offline graphic when the
+    // device is offline or the failure looks like a network error.
+    NetworkErrorScreen(
+        errorMessage = errorMessage,
+        onRetry = onRetry,
+        titleRes = R.string.failed_load_movies
+    )
 }
 
 @Composable

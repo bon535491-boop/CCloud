@@ -1243,7 +1243,7 @@ fun SubtitleColorSetting(
             Box(
                 modifier = Modifier
                     .size(32.dp)
-                    .clip(RoundedCornerShape(4.dp))
+                    .clip(RoundedCornerShape(8.dp))
                     .background(currentColor)
                     .then(
                         if (currentColor == Color.Transparent) {
@@ -1273,7 +1273,7 @@ fun ColorOptionButton(
         Box(
             modifier = Modifier
                 .size(32.dp)
-                .clip(RoundedCornerShape(4.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(
                     if (color == Color.Transparent && showBorder) {
                         color
@@ -1285,7 +1285,7 @@ fun ColorOptionButton(
                     if (isSelected) {
                         Modifier.background(
                             color = color,
-                            shape = RoundedCornerShape(4.dp)
+                            shape = RoundedCornerShape(8.dp)
                         )
                     } else {
                         Modifier

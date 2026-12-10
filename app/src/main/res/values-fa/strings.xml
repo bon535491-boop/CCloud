@@ -220,4 +220,6 @@
     <string name="mx_not_installed">MX Player نصب نیست</string>
     <string name="km_not_installed">KM Player نصب نیست</string>
     <string name="pause">مکث</string>
+    <string name="no_connection_title">اتصال به اینترنت برقرار نیست</string>
+    <string name="no_connection_message">اتصال اینترنت خود را بررسی کنید و دوباره تلاش کنید.</string>
 </resources>

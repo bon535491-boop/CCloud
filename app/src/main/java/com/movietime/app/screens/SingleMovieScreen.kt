@@ -214,7 +214,7 @@ fun MovieDetailsContent(
                     contentDescription = movie.title,
                     modifier = Modifier
                         .height(200.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(12.dp))
                         .clickable { showFullScreenImage = true },
                     contentScale = ContentScale.Fit
                 )
@@ -589,7 +589,7 @@ fun SourceOptionsDialog(
             }
         },
         containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         tonalElevation = 6.dp
     )
 }

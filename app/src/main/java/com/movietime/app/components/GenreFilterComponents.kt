@@ -43,16 +43,17 @@ fun GenreFilterSection(
     onFilterTypeSelected: (FilterType) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // No internal vertical padding: the section sits inside the grid's
+    // 16dp section gaps, so extra padding here made the gaps uneven.
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp)
     ) {
         Text(
             text = stringResource(R.string.filters),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(vertical = 8.dp)
+            modifier = Modifier.padding(bottom = 12.dp)
         )
         
         // Filter row with filter type on left and genre selector on right

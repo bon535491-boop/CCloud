@@ -220,4 +220,6 @@
     <string name="mx_not_installed">MX Player not installed</string>
     <string name="km_not_installed">KM Player not installed</string>
     <string name="pause">Pause</string>
+    <string name="no_connection_title">No internet connection</string>
+    <string name="no_connection_message">Check your internet connection and try again.</string>
 </resources>
