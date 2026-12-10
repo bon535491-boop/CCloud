@@ -28,6 +28,11 @@ class HomeViewModel : ViewModel() {
     var suggestion by mutableStateOf<Movie?>(null)
         private set
 
+    // The 5 daily suggestions (newest year + highest rating, fresh every
+    // day), shown in the featured carousel on the home page.
+    var dailySuggestions by mutableStateOf<List<Movie>>(emptyList())
+        private set
+
     // Top movies by IMDb, shown in the "ترند این هفته" row.
     var trendingMovies by mutableStateOf<List<Movie>>(emptyList())
         private set
@@ -68,7 +73,8 @@ class HomeViewModel : ViewModel() {
                 // Today's suggestion: one of the 5 daily picks (newest year +
                 // highest rating, fresh every day) — never the same movie
                 // two days in a row unless the pool is tiny.
-                suggestion = DailySuggestions.pickDaily(newest + topRated, 5).firstOrNull()
+                dailySuggestions = DailySuggestions.pickDaily(newest + topRated, 5)
+                suggestion = dailySuggestions.firstOrNull()
                     ?: newest.firstOrNull()
 
                 // Action: resolve the genre at runtime, fall back to the

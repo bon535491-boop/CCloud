@@ -65,6 +65,7 @@ fun HomeScreen(
     navController: NavController? = null
 ) {
     val suggestion = viewModel.suggestion
+    val dailySuggestions = viewModel.dailySuggestions
     val trendingMovies = viewModel.trendingMovies
     val actionMovies = viewModel.actionMovies
     val newSeries = viewModel.newSeries
@@ -108,6 +109,18 @@ fun HomeScreen(
                             }
                         }
                     )
+                }
+
+                // Featured carousel (پیشنهاد ویژه): the 5 daily suggestions,
+                // auto-scrolling, right at the top of the home page so users
+                // see it first.
+                if (dailySuggestions.isNotEmpty()) {
+                    item {
+                        FeaturedCarousel(
+                            movies = dailySuggestions,
+                            navController = navController
+                        )
+                    }
                 }
 
                 if (suggestion != null) {
