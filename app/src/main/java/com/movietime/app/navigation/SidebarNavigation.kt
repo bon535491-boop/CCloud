@@ -27,8 +27,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import com.movietime.app.components.MovieTimeLogo
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -104,13 +104,13 @@ fun SidebarNavigation(navController: NavController) {
                                         ) {}
                                     }
                                     if (screen.iconRes != null) {
-                                        // Drawable logo mark (Anime tab): keep its
-                                        // own colors, do not tint it like a vector icon.
-                                        Icon(
-                                            painter = painterResource(screen.iconRes),
-                                            contentDescription = stringResource(screen.resourceId),
-                                            tint = Color.Unspecified,
-                                            modifier = Modifier.size(32.dp) // Increased size
+                                        // MovieTime logo mark as a composable:
+                                        // follows the theme, never the red
+                                        // static drawable.
+                                        MovieTimeLogo(
+                                            size = 32.dp, // Increased size
+                                            cornerRadius = 8.dp,
+                                            contentDescription = stringResource(screen.resourceId)
                                         )
                                     } else {
                                         Icon(

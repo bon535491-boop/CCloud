@@ -83,7 +83,10 @@ fun FilterTypeSelector(
     onFilterTypeSelected: (FilterType) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
-    
+    val sortDefaultLabel = stringResource(R.string.sort_default)
+    val sortByYearLabel = stringResource(R.string.sort_by_year)
+    val sortByImdbLabel = stringResource(R.string.sort_by_imdb)
+
     Card(
         modifier = Modifier
             .width(150.dp)
@@ -106,9 +109,9 @@ fun FilterTypeSelector(
             ) {
                 Text(
                     text = when (selectedFilterType) {
-                        FilterType.DEFAULT -> "Sort: Default"
-                        FilterType.BY_YEAR -> "Sort: By Year"
-                        FilterType.BY_IMDB -> "Sort: By IMDB"
+                        FilterType.DEFAULT -> sortDefaultLabel
+                        FilterType.BY_YEAR -> sortByYearLabel
+                        FilterType.BY_IMDB -> sortByImdbLabel
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onPrimary,

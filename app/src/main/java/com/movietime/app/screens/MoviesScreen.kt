@@ -205,7 +205,7 @@ fun MoviesScreen(
     }
 }
 
-// Auto-scrolling featured carousel: the newest 5 movies, one per page.
+// Auto-scrolling featured carousel: the newest 10 movies, one per page.
 // Advances every 4 seconds; auto-advance pauses while the user is
 // dragging (DragInteraction) and resumes when the drag ends. Page dots
 // below show the current page. Tapping a page or its play button opens
@@ -235,11 +235,19 @@ fun FeaturedCarousel(
         }
     }
 
-    LaunchedEffect(pagerState.currentPage, userInteracting) {
-        if (featuredMovies.size <= 1 || userInteracting) return@LaunchedEffect
-        delay(4000)
-        val nextPage = (pagerState.currentPage + 1) % featuredMovies.size
-        pagerState.animateScrollToPage(nextPage)
+    // Auto-advance loop keyed ONLY on userInteracting and list size — never
+    // on currentPage: keying on currentPage cancelled animateScrollToPage
+    // mid-flight (currentPage flips halfway through the animation), which
+    // left the pager stuck between two pages.
+    LaunchedEffect(userInteracting, featuredMovies.size) {
+        if (featuredMovies.size <= 1) return@LaunchedEffect
+        while (true) {
+            delay(4000)
+            if (!userInteracting) {
+                val nextPage = (pagerState.currentPage + 1) % featuredMovies.size
+                pagerState.animateScrollToPage(nextPage)
+            }
+        }
     }
 
     Box(
