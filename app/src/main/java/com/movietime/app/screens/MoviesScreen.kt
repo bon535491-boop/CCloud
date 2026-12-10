@@ -214,7 +214,7 @@ fun FeaturedCarousel(
     movies: List<Movie>,
     navController: NavController? = null
 ) {
-    val featuredMovies = movies.take(5)
+    val featuredMovies = movies.take(10)
     if (featuredMovies.isEmpty()) return
 
     val pagerState = rememberPagerState(pageCount = { featuredMovies.size })

@@ -118,7 +118,7 @@ class MoviesViewModel : ViewModel() {
                 // All genres (0), sorted by year descending, first page only.
                 val newest = repository.getMovies(0, 0, FilterType.BY_YEAR)
                     .filter { movie -> LanguageUtils.shouldDisplayTitle(movie.title) }
-                    .take(5)
+                    .take(10)
                 featuredMovies = newest
             } catch (e: Exception) {
                 // Leave featuredMovies empty; the screen falls back to the
