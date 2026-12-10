@@ -98,7 +98,8 @@ fun SeriesScreen(
             selectedGenreId = selectedGenreId,
             selectedFilterType = selectedFilterType,
             onGenreSelected = { genreId -> viewModel.selectGenre(genreId) },
-            onFilterTypeSelected = { filterType -> viewModel.selectFilterType(filterType) }
+            onFilterTypeSelected = { filterType -> viewModel.selectFilterType(filterType) },
+            modifier = Modifier.padding(horizontal = 16.dp)
         )
         
         // Remove Column wrapper to use full screen space

@@ -28,7 +28,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -66,6 +65,8 @@ import coil.request.ImageRequest
 import com.movietime.app.VideoPlayerActivity
 import com.movietime.app.components.DownloadOptionsDialog
 import com.movietime.app.components.ExpandableText
+import com.movietime.app.components.FullScreenImageViewer
+import com.movietime.app.components.MovieTimeLogo
 import com.movietime.app.data.model.FavoriteItem
 import com.movietime.app.data.model.Movie
 import com.movietime.app.data.model.Source
@@ -200,9 +201,9 @@ fun MovieDetailsContent(
                     .padding(16.dp),
                 verticalAlignment = Alignment.Bottom
             ) {
-                // Foreground movie poster
-                var showImageDialog by remember { mutableStateOf(false) }
-                
+                // Foreground movie poster: tap opens it full-screen
+                var showFullScreenImage by remember { mutableStateOf(false) }
+
                 Image(
                     painter = rememberAsyncImagePainter(
                         ImageRequest.Builder(LocalContext.current)
@@ -214,33 +215,16 @@ fun MovieDetailsContent(
                     modifier = Modifier
                         .height(200.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .clickable { showImageDialog = true },
+                        .clickable { showFullScreenImage = true },
                     contentScale = ContentScale.Fit
                 )
-                
-                // Image URL dialog
-                if (showImageDialog) {
-                    AlertDialog(
-                        onDismissRequest = { showImageDialog = false },
-                        title = { Text(stringResource(R.string.image_options)) },
-                        text = { Text(stringResource(R.string.choose_image_action)) },
-                        confirmButton = {
-                            TextButton(
-                                onClick = {
-                                    DownloadUtils.copyToClipboard(context, movie.image)
-                                    showImageDialog = false
-                                }
-                            ) {
-                                Text(stringResource(R.string.copy_image_url))
-                            }
-                        },
-                        dismissButton = {
-                            TextButton(
-                                onClick = { showImageDialog = false }
-                            ) {
-                                Text(stringResource(R.string.cancel))
-                            }
-                        }
+
+                // Full-screen poster viewer (tap anywhere or back to close)
+                if (showFullScreenImage) {
+                    FullScreenImageViewer(
+                        imageUrl = movie.image,
+                        contentDescription = movie.title,
+                        onDismiss = { showFullScreenImage = false }
                     )
                 }
                 
@@ -501,10 +485,10 @@ fun MovieDetailsContent(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             
-                            Icon(
-                                imageVector = Icons.Default.PlayArrow,
-                                contentDescription = stringResource(R.string.play),
-                                tint = MaterialTheme.colorScheme.primary
+                            MovieTimeLogo(
+                                size = 28.dp,
+                                cornerRadius = 8.dp,
+                                contentDescription = stringResource(R.string.play)
                             )
                         }
                     }
@@ -585,10 +569,10 @@ fun SourceOptionsDialog(
                     ),
                     elevation = androidx.compose.material3.ButtonDefaults.elevatedButtonElevation()
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.PlayArrow,
-                        contentDescription = stringResource(R.string.play),
-                        modifier = Modifier.size(20.dp)
+                    MovieTimeLogo(
+                        size = 20.dp,
+                        cornerRadius = 6.dp,
+                        contentDescription = stringResource(R.string.play)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(R.string.play_in_movietime))

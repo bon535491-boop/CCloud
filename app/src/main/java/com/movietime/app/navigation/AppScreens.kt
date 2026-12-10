@@ -1,11 +1,11 @@
 package com.movietime.app.navigation
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Movie
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Tv
@@ -16,6 +16,7 @@ sealed class AppScreens(
     val route: String,
     @StringRes val resourceId: Int,
     val icon: ImageVector? = null,
+    @DrawableRes val iconRes: Int? = null,
     val showBottomBar: Boolean = true,
     val showSidebar: Boolean = true
 ) {
@@ -39,7 +40,7 @@ sealed class AppScreens(
     data object Anime : AppScreens(
         route = "anime",
         resourceId = R.string.anime,
-        icon = Icons.Default.PlayArrow
+        iconRes = R.drawable.ic_movietime_logo
     )
 
     data object Search : AppScreens(

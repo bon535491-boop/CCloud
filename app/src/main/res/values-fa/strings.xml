@@ -136,9 +136,6 @@
     <!-- Details -->
     <string name="movie_not_found">فیلم پیدا نشد</string>
     <string name="series_not_found">سریال پیدا نشد</string>
-    <string name="image_options">گزینه‌های تصویر</string>
-    <string name="choose_image_action">یک عمل برای این تصویر انتخاب کنید</string>
-    <string name="copy_image_url">کپی نشانی تصویر</string>
     <string name="genres">ژانرها</string>
     <string name="description">توضیحات</string>
     <string name="available_qualities">کیفیت‌های موجود</string>

@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -83,12 +84,23 @@ fun BottomNavigationBar(navController: NavController) {
                                     color = androidx.compose.material3.MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
                                 ) {}
                             }
-                            Icon(
-                                imageVector = screen.icon ?: Icons.Default.Movie, // Provide a fallback icon
-                                contentDescription = stringResource(screen.resourceId),
-                                tint = iconColor,
-                                modifier = Modifier.size(24.dp)
-                            )
+                            if (screen.iconRes != null) {
+                                // Drawable logo mark (Anime tab): keep its own
+                                // colors, do not tint it like a vector icon.
+                                Icon(
+                                    painter = painterResource(screen.iconRes),
+                                    contentDescription = stringResource(screen.resourceId),
+                                    tint = Color.Unspecified,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = screen.icon ?: Icons.Default.Movie, // Provide a fallback icon
+                                    contentDescription = stringResource(screen.resourceId),
+                                    tint = iconColor,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
                         }
                         // Spacer(modifier = Modifier.height(1.dp))
                         Text(

@@ -136,9 +136,6 @@
     <!-- Details -->
     <string name="movie_not_found">Movie not found</string>
     <string name="series_not_found">Series not found</string>
-    <string name="image_options">Image Options</string>
-    <string name="choose_image_action">Choose an action for this image</string>
-    <string name="copy_image_url">Copy Image URL</string>
     <string name="genres">Genres</string>
     <string name="description">Description</string>
     <string name="available_qualities">Available Qualities</string>

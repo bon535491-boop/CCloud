@@ -25,8 +25,10 @@ import com.movietime.app.R
 fun MovieTimeLogo(
     modifier: Modifier = Modifier,
     size: Dp = 120.dp,
-    cornerRadius: Dp = 28.dp
+    cornerRadius: Dp = 28.dp,
+    contentDescription: String? = null
 ) {
+    val defaultDescription = stringResource(R.string.app_name)
     Box(
         modifier = modifier
             .size(size)
@@ -36,7 +38,7 @@ fun MovieTimeLogo(
     ) {
         Icon(
             imageVector = Icons.Default.PlayArrow,
-            contentDescription = stringResource(R.string.app_name),
+            contentDescription = contentDescription ?: defaultDescription,
             tint = Color.White,
             modifier = Modifier.size(size * 0.62f)
         )

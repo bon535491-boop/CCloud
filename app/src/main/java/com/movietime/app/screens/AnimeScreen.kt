@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -28,6 +27,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.movietime.app.R
 import com.movietime.app.components.FilterTypeSelector
+import com.movietime.app.components.MovieTimeLogo
 import com.movietime.app.ui.anime.AnimeViewModel
 
 @Composable
@@ -126,11 +126,9 @@ fun AnimeNotAvailableScreen(onRetry: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(
-            imageVector = Icons.Default.PlayArrow,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(64.dp)
+        MovieTimeLogo(
+            size = 64.dp,
+            cornerRadius = 18.dp
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(

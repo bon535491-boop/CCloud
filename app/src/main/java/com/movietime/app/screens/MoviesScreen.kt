@@ -11,9 +11,11 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,12 +29,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
@@ -69,11 +73,13 @@ import androidx.navigation.NavHostController
 import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
 import com.movietime.app.components.GenreFilterSection
+import com.movietime.app.components.MovieTimeLogo
 import com.movietime.app.data.model.Genre
 import com.movietime.app.data.model.Movie
 import com.movietime.app.ui.movies.MoviesViewModel
 import com.movietime.app.utils.DeviceUtils
 import com.movietime.app.utils.StorageUtils
+import kotlinx.coroutines.delay
 
 @Composable
 fun MoviesScreen(
@@ -93,48 +99,179 @@ fun MoviesScreen(
             viewModel.loadMovies()
         }
     }
-    
-    Column(modifier = Modifier.fillMaxSize()) {
-        // Featured hero banner: the first movie, large poster with a red
-        // play button. Shown whenever movies are loaded.
-        val featuredMovie = movies.firstOrNull()
-        if (featuredMovie != null) {
+
+    // The whole page scrolls as one: the hero carousel, the genre filter
+    // section and the movie cards all live inside a single LazyVerticalGrid,
+    // with the hero and filters as full-span items, so the hero scrolls
+    // away together with the grid instead of staying pinned on top.
+    when {
+        isLoading && movies.isEmpty() -> {
+            // Show modern loading animation when initial movies are loading
+            LoadingScreen()
+        }
+        errorMessage != null && movies.isEmpty() -> {
+            ErrorScreen(
+                errorMessage = errorMessage,
+                onRetry = { viewModel.retry() }
+            )
+        }
+        else -> {
+            val columns = DeviceUtils.getGridColumns(LocalContext.current.resources)
+            val context = LocalContext.current
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(columns),
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // Featured carousel (top 5 movies), full width
+                if (movies.isNotEmpty()) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        FeaturedCarousel(
+                            movies = movies,
+                            navController = navController
+                        )
+                    }
+                }
+
+                // Genre filter section, full width
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    GenreFilterSection(
+                        genres = genres,
+                        selectedGenreId = selectedGenreId,
+                        selectedFilterType = selectedFilterType,
+                        onGenreSelected = { genreId -> viewModel.selectGenre(genreId) },
+                        onFilterTypeSelected = { filterType -> viewModel.selectFilterType(filterType) }
+                    )
+                }
+
+                itemsIndexed(movies) { index, movie ->
+                    MovieItem(
+                        movie = movie,
+                        onClick = {
+                            // Save movie to storage
+                            StorageUtils.saveMovieToFile(context, movie)
+                            // Navigate to single movie screen
+                            navController?.navigate("single_movie/${movie.id}")
+                        }
+                    )
+
+                    // Load more when we're near the end of the list
+                    if (index >= movies.size - 3) {
+                        LaunchedEffect(Unit) {
+                            viewModel.loadMoreMovies()
+                        }
+                    }
+                }
+
+                if (isLoadingMore) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            // Modern animated loading indicator
+                            ModernCircularProgressIndicator()
+                        }
+                    }
+                }
+
+                if (errorMessage != null) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        ErrorItem(
+                            errorMessage = errorMessage,
+                            onRetry = { viewModel.retry() }
+                        )
+                    }
+                }
+
+                // Add a small spacer at the bottom to avoid excessive padding
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+            }
+        }
+    }
+}
+
+// Auto-scrolling featured carousel: the top 5 movies, one per page.
+// Advances every 4 seconds; auto-advance pauses while the user is
+// dragging (DragInteraction) and resumes when the drag ends. Page dots
+// below show the current page. Tapping a page or its play button opens
+// that movie's detail screen. Shows nothing when there are no movies.
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun FeaturedCarousel(
+    movies: List<Movie>,
+    navController: NavController? = null
+) {
+    val featuredMovies = movies.take(5)
+    if (featuredMovies.isEmpty()) return
+
+    val pagerState = rememberPagerState(pageCount = { featuredMovies.size })
+    var userInteracting by remember { mutableStateOf(false) }
+
+    // Track real user drags only: programmatic auto-scrolls do not emit
+    // DragInteraction, so the auto-advance below is never cancelled by
+    // its own animation.
+    LaunchedEffect(pagerState) {
+        pagerState.interactionSource.interactions.collect { interaction ->
+            when (interaction) {
+                is DragInteraction.Start -> userInteracting = true
+                is DragInteraction.Stop -> userInteracting = false
+                is DragInteraction.Cancel -> userInteracting = false
+            }
+        }
+    }
+
+    LaunchedEffect(pagerState.currentPage, userInteracting) {
+        if (featuredMovies.size <= 1 || userInteracting) return@LaunchedEffect
+        delay(4000)
+        val nextPage = (pagerState.currentPage + 1) % featuredMovies.size
+        pagerState.animateScrollToPage(nextPage)
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(420.dp)
+    ) {
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxSize()
+        ) { page ->
             FeaturedHero(
-                movie = featuredMovie,
+                movie = featuredMovies[page],
                 navController = navController
             )
         }
 
-        // Genre filter section
-        GenreFilterSection(
-            genres = genres,
-            selectedGenreId = selectedGenreId,
-            selectedFilterType = selectedFilterType,
-            onGenreSelected = { genreId -> viewModel.selectGenre(genreId) },
-            onFilterTypeSelected = { filterType -> viewModel.selectFilterType(filterType) }
-        )
-        
-        when {
-            isLoading && movies.isEmpty() -> {
-                // Show modern loading animation when initial movies are loading
-                LoadingScreen()
-            }
-            errorMessage != null && movies.isEmpty() -> {
-                ErrorScreen(
-                    errorMessage = errorMessage,
-                    onRetry = { viewModel.retry() }
-                )
-            }
-            else -> {
-                MovieGrid(
-                    movies = movies,
-                    isLoading = isLoading,
-                    isLoadingMore = isLoadingMore,
-                    errorMessage = errorMessage,
-                    onRetry = { viewModel.retry() },
-                    onRefresh = { viewModel.refresh() },
-                    onLoadMore = { viewModel.loadMoreMovies() },
-                    navController = navController
+        // Page indicator dots
+        Row(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            repeat(featuredMovies.size) { index ->
+                Box(
+                    modifier = Modifier
+                        .size(
+                            width = if (index == pagerState.currentPage) 18.dp else 8.dp,
+                            height = 8.dp
+                        )
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(
+                            if (index == pagerState.currentPage) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                Color.White.copy(alpha = 0.5f)
+                            }
+                        )
                 )
             }
         }
@@ -142,11 +279,13 @@ fun MoviesScreen(
 }
 
 // Dark cinematic hero banner: large cover image, gradient into the page
-// background, title, year + rating, and a red play button.
+// background, title, year + rating, and the MovieTime logo mark as the
+// play button. One page of the featured carousel.
 @Composable
 fun FeaturedHero(
     movie: Movie,
-    navController: NavController? = null
+    navController: NavController? = null,
+    modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val playLabel = stringResource(R.string.play)
@@ -154,9 +293,10 @@ fun FeaturedHero(
     val ratingLabel = stringResource(R.string.rating)
 
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .height(420.dp)
+            .clip(RoundedCornerShape(16.dp))
             .clickable {
                 StorageUtils.saveMovieToFile(context, movie)
                 navController?.navigate("single_movie/${movie.id}")
@@ -249,24 +389,28 @@ fun FeaturedHero(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            Button(
-                onClick = {
+            // Play affordance: the MovieTime logo mark (red rounded square
+            // with a white play arrow) plus the play label, not a bare
+            // triangle button.
+            Row(
+                modifier = Modifier.clickable {
                     StorageUtils.saveMovieToFile(context, movie)
                     navController?.navigate("single_movie/${movie.id}")
                 },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = Color.White
-                ),
-                shape = RoundedCornerShape(24.dp)
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Default.PlayArrow,
-                    contentDescription = playLabel,
-                    modifier = Modifier.size(20.dp)
+                MovieTimeLogo(
+                    size = 44.dp,
+                    cornerRadius = 12.dp,
+                    contentDescription = playLabel
                 )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(playLabel, fontWeight = FontWeight.Bold)
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = playLabel,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
             }
         }
     }
@@ -411,77 +555,6 @@ fun ShimmerMovieItem(
                         .background(brush)
                 )
             }
-        }
-    }
-}
-
-@Composable
-fun MovieGrid(
-    movies: List<Movie>,
-    isLoading: Boolean,
-    isLoadingMore: Boolean,
-    errorMessage: String?,
-    onRetry: () -> Unit,
-    onRefresh: () -> Unit,
-    onLoadMore: () -> Unit,
-    navController: NavController? = null
-) {
-    val moviesList = movies.toList()
-    val context = LocalContext.current
-    
-    val columns = DeviceUtils.getGridColumns(LocalContext.current.resources)
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(columns),
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
-        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
-    ) {
-        itemsIndexed(moviesList) { index, movie ->
-            MovieItem(
-                movie = movie,
-                onClick = {
-                    // Save movie to storage
-                    StorageUtils.saveMovieToFile(context, movie)
-                    // Navigate to single movie screen
-                    navController?.navigate("single_movie/${movie.id}")
-                }
-            )
-            
-            // Load more when we're near the end of the list
-            if (index >= moviesList.size - 3) {
-                LaunchedEffect(Unit) {
-                    onLoadMore()
-                }
-            }
-        }
-        
-        if (isLoadingMore) {
-            item {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    // Modern animated loading indicator
-                    ModernCircularProgressIndicator()
-                }
-            }
-        }
-        
-        if (errorMessage != null) {
-            item {
-                ErrorItem(
-                    errorMessage = errorMessage,
-                    onRetry = onRetry
-                )
-            }
-        }
-        
-        // Add a small spacer at the bottom to avoid excessive padding
-        item {
-            Spacer(modifier = Modifier.height(8.dp))
         }
     }
 }
