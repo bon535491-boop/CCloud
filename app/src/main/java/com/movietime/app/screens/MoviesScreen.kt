@@ -11,11 +11,9 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,8 +31,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
@@ -73,12 +69,10 @@ import androidx.navigation.NavHostController
 import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
 import com.movietime.app.components.GenreFilterSection
-import com.movietime.app.components.MovieTimeLogo
 import com.movietime.app.components.NetworkErrorScreen
 import com.movietime.app.data.model.Genre
 import com.movietime.app.data.model.Movie
 import com.movietime.app.ui.movies.MoviesViewModel
-import com.movietime.app.utils.DailySuggestions
 import com.movietime.app.utils.DeviceUtils
 import com.movietime.app.utils.StorageUtils
 import kotlinx.coroutines.delay
@@ -96,11 +90,6 @@ fun MoviesScreen(
     val selectedGenreId = viewModel.selectedGenreId
     val selectedFilterType = viewModel.selectedFilterType
     
-    // Featured carousel shows the newest movies (loaded independently
-    // by year); while they are still loading, or if that request fails,
-    // it falls back to the grid's own top movies so it never disappears.
-    val featuredMovies = viewModel.featuredMovies
-    val carouselMovies = if (featuredMovies.isNotEmpty()) featuredMovies else movies
 
     LaunchedEffect(Unit) {
         if (movies.isEmpty()) {
@@ -133,16 +122,6 @@ fun MoviesScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Featured carousel (newest 5 movies), full width
-                if (carouselMovies.isNotEmpty()) {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        FeaturedCarousel(
-                            movies = carouselMovies,
-                            navController = navController
-                        )
-                    }
-                }
-
                 // Genre filter section, full width
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     GenreFilterSection(
@@ -201,254 +180,6 @@ fun MoviesScreen(
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Spacer(modifier = Modifier.height(16.dp))
                 }
-            }
-        }
-    }
-}
-
-// Auto-scrolling featured carousel: 5 daily suggestions — the newest and
-// best-rated movies, picked fresh every day. Advances every 4 seconds;
-// auto-advance pauses while the user is dragging (DragInteraction) and
-// resumes when the drag ends. Page dots below show the current page.
-// Tapping a page or its play button opens that movie's detail screen.
-// Shows nothing when there are no movies.
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-fun FeaturedCarousel(
-    movies: List<Movie>,
-    navController: NavController? = null
-) {
-    val featuredMovies = DailySuggestions.pickDaily(movies, 5)
-    if (featuredMovies.isEmpty()) return
-
-    val pagerState = rememberPagerState(pageCount = { featuredMovies.size })
-    var userInteracting by remember { mutableStateOf(false) }
-
-    // Track real user drags only: programmatic auto-scrolls do not emit
-    // DragInteraction, so the auto-advance below is never cancelled by
-    // its own animation.
-    LaunchedEffect(pagerState) {
-        pagerState.interactionSource.interactions.collect { interaction ->
-            when (interaction) {
-                is DragInteraction.Start -> userInteracting = true
-                is DragInteraction.Stop -> userInteracting = false
-                is DragInteraction.Cancel -> userInteracting = false
-            }
-        }
-    }
-
-    // Auto-advance loop keyed ONLY on userInteracting and list size — never
-    // on currentPage: keying on currentPage cancelled animateScrollToPage
-    // mid-flight (currentPage flips halfway through the animation), which
-    // left the pager stuck between two pages.
-    LaunchedEffect(userInteracting, featuredMovies.size) {
-        if (featuredMovies.size <= 1) return@LaunchedEffect
-        while (true) {
-            delay(4000)
-            if (!userInteracting) {
-                val nextPage = (pagerState.currentPage + 1) % featuredMovies.size
-                pagerState.animateScrollToPage(nextPage)
-            }
-        }
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(420.dp)
-    ) {
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier.fillMaxSize()
-        ) { page ->
-            FeaturedHero(
-                movie = featuredMovies[page],
-                navController = navController
-            )
-        }
-
-        // Page indicator dots
-        Row(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            repeat(featuredMovies.size) { index ->
-                Box(
-                    modifier = Modifier
-                        .size(
-                            width = if (index == pagerState.currentPage) 18.dp else 8.dp,
-                            height = 8.dp
-                        )
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(
-                            if (index == pagerState.currentPage) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                Color.White.copy(alpha = 0.5f)
-                            }
-                        )
-                )
-            }
-        }
-    }
-}
-
-// Dark cinematic hero banner: large cover image, gradient into the page
-// background, title, year + rating, and the MovieTime logo mark as the
-// play button. One page of the featured carousel.
-@Composable
-fun FeaturedHero(
-    movie: Movie,
-    navController: NavController? = null,
-    modifier: Modifier = Modifier
-) {
-    val context = LocalContext.current
-    val playLabel = stringResource(R.string.play)
-    val featuredLabel = stringResource(R.string.featured)
-    val newLabel = stringResource(R.string.badge_new)
-    val ratingLabel = stringResource(R.string.rating)
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(420.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .clickable {
-                StorageUtils.saveMovieToFile(context, movie)
-                navController?.navigate("single_movie/${movie.id}")
-            }
-    ) {
-        Image(
-            painter = rememberAsyncImagePainter(
-                ImageRequest.Builder(LocalContext.current)
-                    .data(movie.cover.ifEmpty { movie.image })
-                    .crossfade(true)
-                    .build()
-            ),
-            contentDescription = movie.title,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
-        )
-
-        // Gradient: transparent at the top, page background at the bottom
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            Color.Transparent,
-                            Color.Black.copy(alpha = 0.35f),
-                            MaterialTheme.colorScheme.background
-                        )
-                    )
-                )
-        )
-
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .fillMaxWidth()
-                .padding(start = 20.dp, end = 20.dp, bottom = 20.dp)
-        ) {
-            // "New" badge (blue pill, like the mockup) next to the
-            // featured label.
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.primary)
-                        .padding(horizontal = 8.dp, vertical = 3.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = newLabel,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = featuredLabel,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = movie.title,
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                color = Color.White
-            )
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = movie.year.toString(),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.85f)
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Icon(
-                    imageVector = Icons.Default.Star,
-                    contentDescription = ratingLabel,
-                    tint = Color.Yellow,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = String.format("%.1f", movie.imdb),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White,
-                    fontWeight = FontWeight.Medium
-                )
-                if (movie.genres.isNotEmpty()) {
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = movie.genres.joinToString(", ") { it.title },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.85f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Play affordance: the MovieTime logo mark (red rounded square
-            // with a white play arrow) plus the play label, not a bare
-            // triangle button.
-            Row(
-                modifier = Modifier.clickable {
-                    StorageUtils.saveMovieToFile(context, movie)
-                    navController?.navigate("single_movie/${movie.id}")
-                },
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                MovieTimeLogo(
-                    size = 44.dp,
-                    cornerRadius = 12.dp,
-                    contentDescription = playLabel
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = playLabel,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
-                )
             }
         }
     }

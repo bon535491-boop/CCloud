@@ -10,7 +10,6 @@ import com.movietime.app.data.model.Genre
 import com.movietime.app.data.model.Movie
 import com.movietime.app.data.repository.GenreRepository
 import com.movietime.app.data.repository.MovieRepository
-import com.movietime.app.utils.DailySuggestions
 import com.movietime.app.utils.LanguageUtils
 import kotlinx.coroutines.launch
 
@@ -45,16 +44,9 @@ class MoviesViewModel : ViewModel() {
     var selectedFilterType by mutableStateOf(FilterType.DEFAULT)
         private set
 
-    // Newest movies for the featured carousel, loaded independently of
-    // the grid's genre/filter: the server /year/ endpoint sorts by year
-    // descending, so freshly released movies show up here on their own.
-    var featuredMovies by mutableStateOf<List<Movie>>(emptyList())
-        private set
-
     init {
         loadGenres()
         loadMovies()
-        loadFeaturedMovies()
     }
     
     fun loadGenres() {
@@ -113,25 +105,6 @@ class MoviesViewModel : ViewModel() {
         }
     }
     
-    fun loadFeaturedMovies() {
-        viewModelScope.launch {
-            try {
-                // Newest first, plus top rated: the pool for the daily pick.
-                val newest = repository.getMovies(0, 0, FilterType.BY_YEAR)
-                    .filter { movie -> LanguageUtils.shouldDisplayTitle(movie.title) }
-                val topRated = repository.getMovies(0, 0, FilterType.BY_IMDB)
-                    .filter { movie -> LanguageUtils.shouldDisplayTitle(movie.title) }
-                val pool = (newest + topRated).distinctBy { it.id }
-                // 5 suggestions a day: newest year + highest rating, fresh daily.
-                featuredMovies = DailySuggestions.pickDaily(pool, 5)
-            } catch (e: Exception) {
-                // Leave featuredMovies empty; the screen falls back to the
-                // grid's own top movies so the carousel still shows.
-                featuredMovies = emptyList()
-            }
-        }
-    }
-
     fun loadMoreMovies() {
         if (!isLoading && !isLoadingMore && canLoadMore) {
             loadMovies(currentPage + 1)

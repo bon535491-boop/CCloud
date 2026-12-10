@@ -47,6 +47,7 @@ import androidx.navigation.NavController
 import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
 import com.movietime.app.R
+import com.movietime.app.components.FeaturedCarousel
 import com.movietime.app.components.MovieTimeLogo
 import com.movietime.app.data.model.Movie
 import com.movietime.app.data.model.Series
@@ -54,18 +55,18 @@ import com.movietime.app.navigation.AppScreens
 import com.movietime.app.ui.home.HomeViewModel
 import com.movietime.app.utils.StorageUtils
 
-// Home dashboard, matching the new mockup: a header with the MovieTime
-// logo, a bell and an avatar; a light-blue "پیشنهاد امروز" card with the
-// newest movie; then horizontally scrolling "ترند این هفته" and
-// "فیلم‌های اکشن" poster rows. All data is real (see HomeViewModel).
-// The movies grid itself is untouched and stays the فیلم‌ها tab.
+// Home dashboard: a header with the MovieTime logo and an avatar; a
+// search bar; the featured carousel (پیشنهاد ویژه — 5 daily picks,
+// movies and series mixed); then horizontally scrolling "ترند این هفته",
+// "فیلم‌های اکشن" and "سریال‌های جدید" poster rows. All data is real
+// (see HomeViewModel). The movies grid itself is untouched and stays
+// the فیلم‌ها tab.
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel = viewModel(),
     navController: NavController? = null
 ) {
-    val suggestion = viewModel.suggestion
-    val dailySuggestions = viewModel.dailySuggestions
+    val dailyFeatured = viewModel.dailyFeatured
     val trendingMovies = viewModel.trendingMovies
     val actionMovies = viewModel.actionMovies
     val newSeries = viewModel.newSeries
@@ -78,10 +79,10 @@ fun HomeScreen(
     val searchHint = stringResource(R.string.search_hint_home)
 
     when {
-        isLoading && suggestion == null && trendingMovies.isEmpty() && actionMovies.isEmpty() && newSeries.isEmpty() -> {
+        isLoading && dailyFeatured.isEmpty() && trendingMovies.isEmpty() && actionMovies.isEmpty() && newSeries.isEmpty() -> {
             LoadingScreen()
         }
-        errorMessage != null && suggestion == null && trendingMovies.isEmpty() && actionMovies.isEmpty() && newSeries.isEmpty() -> {
+        errorMessage != null && dailyFeatured.isEmpty() && trendingMovies.isEmpty() && actionMovies.isEmpty() && newSeries.isEmpty() -> {
             ErrorScreen(
                 errorMessage = errorMessage,
                 onRetry = { viewModel.retry() }
@@ -111,21 +112,15 @@ fun HomeScreen(
                     )
                 }
 
-                // Featured carousel (پیشنهاد ویژه): the 5 daily suggestions,
-                // auto-scrolling, right at the top of the home page so users
-                // see it first.
-                if (dailySuggestions.isNotEmpty()) {
+                // Featured carousel (پیشنهاد ویژه): the 5 daily picks —
+                // movies and series mixed — auto-scrolling, right at the
+                // top of the home page so users see it first.
+                if (dailyFeatured.isNotEmpty()) {
                     item {
                         FeaturedCarousel(
-                            movies = dailySuggestions,
+                            items = dailyFeatured,
                             navController = navController
                         )
-                    }
-                }
-
-                if (suggestion != null) {
-                    item {
-                        SuggestionCard(movie = suggestion, navController = navController)
                     }
                 }
 
@@ -272,116 +267,6 @@ private fun HomeHeader(navController: NavController?) {
     }
 }
 
-// "پیشنهاد امروز": light-blue card (primary at 10% alpha) with the
-// newest movie — text on the right, poster on the visual left, and a
-// "ویژه" badge on the poster. Tapping opens the movie's detail screen.
-@Composable
-private fun SuggestionCard(movie: Movie, navController: NavController?) {
-    val context = LocalContext.current
-    val newLabel = stringResource(R.string.badge_new)
-    val ratingLabel = stringResource(R.string.rating)
-    val suggestionTitle = stringResource(R.string.suggestion_today)
-    val newMovieText = stringResource(R.string.new_movie, movie.title)
-    val ratingText = "${stringResource(R.string.rating)} " +
-        "${String.format("%.1f", movie.imdb)} • ${movie.year}"
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable {
-                StorageUtils.saveMovieToFile(context, movie)
-                navController?.navigate("single_movie/${movie.id}")
-            },
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Text on the right (row start in RTL).
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = suggestionTitle,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = newMovieText,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.Star,
-                        contentDescription = ratingLabel,
-                        tint = Color.Yellow,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = ratingText,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            // Poster on the visual left (row end in RTL).
-            Box(
-                modifier = Modifier
-                    .width(120.dp)
-                    .height(170.dp)
-            ) {
-                Image(
-                    painter = rememberAsyncImagePainter(
-                        ImageRequest.Builder(LocalContext.current)
-                            .data(movie.cover.ifEmpty { movie.image })
-                            .crossfade(true)
-                            .build()
-                    ),
-                    contentDescription = movie.title,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(RoundedCornerShape(12.dp)),
-                    contentScale = ContentScale.Crop
-                )
-                // "ویژه" badge at the poster's visual top-left corner
-                // (TopEnd in RTL).
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(8.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(MaterialTheme.colorScheme.primary)
-                        .padding(horizontal = 8.dp, vertical = 3.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = newLabel,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                }
-            }
-        }
-    }
-}
-
-// Section title on the right, blue "مشاهده همه" link on the left.
 @Composable
 private fun SectionHeader(title: String, onViewAll: () -> Unit) {
     val viewAllLabel = stringResource(R.string.view_all)
