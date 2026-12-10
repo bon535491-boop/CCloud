@@ -286,7 +286,6 @@ fun SourceOptionsDialog(
             }
         },
         containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(16.dp),
         tonalElevation = 6.dp
     )
 }
@@ -383,7 +382,6 @@ fun DownloadMenu(
                 }
             },
             containerColor = MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(16.dp),
             tonalElevation = 6.dp
         )
     }
