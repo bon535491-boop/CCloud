@@ -72,15 +72,23 @@ jobs:
 
       - name: Decode Keystore
         run: |
-          echo "${{ secrets.KEY_STORE }}" | base64 --decode > app/keystore.jks
+          if [ -n "${{ secrets.KEY_STORE }}" ]; then
+            echo "${{ secrets.KEY_STORE }}" | base64 --decode > app/keystore.jks
+          else
+            rm -f app/keystore.jks
+          fi
         continue-on-error: true
 
       - name: Create keystore properties file
         run: |
-          echo "storePassword=${{ secrets.KEY_STORE_PASSWORD }}" > key.properties
-          echo "keyPassword=${{ secrets.KEY_PASSWORD }}" >> key.properties
-          echo "keyAlias=${{ secrets.KEY_ALIAS }}" >> key.properties
-          echo "storeFile=keystore.jks" >> key.properties
+          if [ -n "${{ secrets.KEY_STORE }}" ]; then
+            echo "storePassword=${{ secrets.KEY_STORE_PASSWORD }}" > key.properties
+            echo "keyPassword=${{ secrets.KEY_PASSWORD }}" >> key.properties
+            echo "keyAlias=${{ secrets.KEY_ALIAS }}" >> key.properties
+            echo "storeFile=keystore.jks" >> key.properties
+          else
+            rm -f key.properties
+          fi
         continue-on-error: true
 
       - name: Build APK
@@ -115,12 +123,12 @@ jobs:
             release/CCloud-universal.apk
           body: |
             ## CCloud Release ${{ env.TAG_NAME }}
-            
+
             ### What's New
             - Modernized UI with enhanced user experience
             - Improved performance and stability
             - New features and bug fixes
-            
+
             ### Download Options
             - [Universal APK (all architectures)](https://github.com/${{ github.repository }}/releases/download/${{ env.TAG_NAME }}/CCloud-universal.apk) - Compatible with all devices
 
