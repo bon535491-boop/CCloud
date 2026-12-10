@@ -3,6 +3,7 @@ package com.movietime.app.navigation
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -68,22 +69,36 @@ fun BottomNavigationBar(navController: NavController) {
                 label = "textColor"
             )
 
+            // Dot indicator color: primary when selected, transparent when
+            // unselected. The dot slot itself is always rendered so the
+            // layout does not jump when selection changes.
+            val dotColor by animateColorAsState(
+                targetValue = if (isSelected)
+                    androidx.compose.material3.MaterialTheme.colorScheme.primary
+                else
+                    Color.Transparent,
+                animationSpec = tween(durationMillis = 200),
+                label = "dotColor"
+            )
+
             NavigationBarItem(
                 icon = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        // Minimal dot indicator above the icon. Always
+                        // rendered (transparent when unselected) so items
+                        // do not shift when selection changes.
                         Box(
                             modifier = Modifier
-                                .size(56.dp)
+                                .size(6.dp)
+                                .background(dotColor, CircleShape)
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(24.dp)
                                 .scale(scale),
                             contentAlignment = Alignment.Center
                         ) {
-                            if (isSelected) {
-                                androidx.compose.material3.Surface(
-                                    modifier = Modifier.size(36.dp),
-                                    shape = CircleShape,
-                                    color = androidx.compose.material3.MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
-                                ) {}
-                            }
                             if (screen.iconRes != null) {
                                 // Drawable logo mark (Anime tab): keep its own
                                 // colors, do not tint it like a vector icon.
@@ -102,7 +117,6 @@ fun BottomNavigationBar(navController: NavController) {
                                 )
                             }
                         }
-                        // Spacer(modifier = Modifier.height(1.dp))
                         Text(
                             text = stringResource(screen.resourceId),
                             color = textColor,
