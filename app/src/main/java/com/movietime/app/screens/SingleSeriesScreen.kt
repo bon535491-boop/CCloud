@@ -431,6 +431,16 @@ fun SeriesDetailsContent(
                     contentScale = ContentScale.Crop
                 )
                 
+                // Uniform scrim over the cover so bright and dark
+                // backdrops converge to the same tone on every title.
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            MaterialTheme.colorScheme.surface.copy(alpha = 0.35f)
+                        )
+                )
+
                 // Gradient overlay for better text visibility
                 Box(
                     modifier = Modifier
@@ -468,10 +478,11 @@ fun SeriesDetailsContent(
                             ),
                             contentDescription = series.title,
                             modifier = Modifier
+                                .width(140.dp)
                                 .height(200.dp)
                                 .clip(RoundedCornerShape(12.dp))
                                 .clickable { showFullScreenImage = true },
-                            contentScale = ContentScale.Fit
+                            contentScale = ContentScale.Crop
                         )
 
                         Card(
