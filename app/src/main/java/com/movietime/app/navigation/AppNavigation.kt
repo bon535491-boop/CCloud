@@ -10,7 +10,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.movietime.app.screens.AboutScreen
 import com.movietime.app.screens.AnimeScreen
+import com.movietime.app.screens.HomeScreen
 import com.movietime.app.screens.MoviesScreen
+import com.movietime.app.screens.NotificationsScreen
 import com.movietime.app.screens.SearchScreen
 import com.movietime.app.screens.SeriesScreen
 import com.movietime.app.screens.SettingsScreen
@@ -20,6 +22,7 @@ import com.movietime.app.screens.SplashScreen
 import com.movietime.app.screens.FavoritesScreen
 import com.movietime.app.screens.CountryScreen
 import com.movietime.app.ui.anime.AnimeViewModel
+import com.movietime.app.ui.home.HomeViewModel
 import com.movietime.app.ui.movies.MoviesViewModel
 import com.movietime.app.ui.search.SearchViewModel
 import com.movietime.app.ui.series.SeriesViewModel
@@ -41,6 +44,7 @@ fun AppNavigation(
     val themeSettings = themeManager.loadThemeSettings()
     
     // Create ViewModels here to preserve their state across navigation
+    val homeViewModel = viewModel<HomeViewModel>()
     val moviesViewModel = viewModel<MoviesViewModel>()
     val seriesViewModel = viewModel<SeriesViewModel>()
     val animeViewModel = viewModel<AnimeViewModel>()
@@ -56,7 +60,7 @@ fun AppNavigation(
             SplashScreen(
                 onTimeout = {
                     navController.popBackStack()
-                    navController.navigate(AppScreens.Movies.route) {
+                    navController.navigate(AppScreens.Home.route) {
                         // Prevent re-adding splash to back stack
                         launchSingleTop = true
                     }
@@ -79,6 +83,12 @@ fun AppNavigation(
             )
         }
         
+        composable(route = AppScreens.Home.route) {
+            HomeScreen(viewModel = homeViewModel, navController = navController)
+        }
+        composable(route = AppScreens.Notifications.route) {
+            NotificationsScreen(navController = navController)
+        }
         composable(route = AppScreens.Movies.route) {
             MoviesScreen(viewModel = moviesViewModel, navController = navController)
         }

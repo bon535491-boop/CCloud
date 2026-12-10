@@ -225,4 +225,13 @@
     <string name="pause">مکث</string>
     <string name="no_connection_title">اتصال به اینترنت برقرار نیست</string>
     <string name="no_connection_message">اتصال اینترنت خود را بررسی کنید و دوباره تلاش کنید.</string>
+    <string name="home">خانه</string>
+    <string name="suggestion_today">پیشنهاد امروز</string>
+    <string name="new_movie">فیلم جدید: %1$s</string>
+    <string name="trending_this_week">ترند این هفته</string>
+    <string name="action_movies">فیلم‌های اکشن</string>
+    <string name="view_all">مشاهده همه</string>
+    <string name="notifications">اعلان‌ها</string>
+    <string name="no_notifications">اعلانی ندارید</string>
+    <string name="no_notifications_message">اعلان‌های فیلم‌ها و سریال‌های جدید اینجا نمایش داده می‌شوند.</string>
 </resources>

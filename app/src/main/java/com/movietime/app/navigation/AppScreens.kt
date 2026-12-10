@@ -4,10 +4,13 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Tv
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.movietime.app.R
@@ -25,6 +28,12 @@ sealed class AppScreens(
         resourceId = R.string.app_name
     )
 
+    data object Home : AppScreens(
+        route = "home",
+        resourceId = R.string.home,
+        icon = Icons.Default.Home
+    )
+
     data object Movies : AppScreens(
         route = "movies",
         resourceId = R.string.movies,
@@ -40,7 +49,7 @@ sealed class AppScreens(
     data object Anime : AppScreens(
         route = "anime",
         resourceId = R.string.anime,
-        iconRes = R.drawable.ic_movietime_logo
+        icon = Icons.Default.SmartToy
     )
 
     data object Search : AppScreens(
@@ -79,6 +88,14 @@ sealed class AppScreens(
         showSidebar = true
     )
 
+    data object Notifications : AppScreens(
+        route = "notifications",
+        resourceId = R.string.notifications,
+        icon = Icons.Default.Notifications,
+        showBottomBar = false,
+        showSidebar = false
+    )
+
     data object About : AppScreens(
         route = "about",
         resourceId = R.string.about,
@@ -95,6 +112,8 @@ sealed class AppScreens(
     )
 
     companion object {
-        val screens = listOf(Movies, Series, Anime, Search, Favorites, Settings)
+        // Mockup tab order, right to left: خانه، سریال‌ها، فیلم‌ها،
+        // جستجو، انیمه، علاقه‌مندی، تنظیمات.
+        val screens = listOf(Home, Series, Movies, Search, Anime, Favorites, Settings)
     }
 }
