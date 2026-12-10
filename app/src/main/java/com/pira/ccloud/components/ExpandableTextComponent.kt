@@ -43,6 +43,7 @@ fun ExpandableText(
     var expanded by remember { mutableStateOf(false) }
     var showReadMore by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val descriptionLabel = stringResource(R.string.description)
     
     Column(modifier = modifier) {
         Row(
@@ -67,7 +68,7 @@ fun ExpandableText(
             IconButton(
                 onClick = {
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                    val clip = android.content.ClipData.newPlainText(stringResource(R.string.description), text)
+                    val clip = android.content.ClipData.newPlainText(descriptionLabel, text)
                     clipboard.setPrimaryClip(clip)
                     
                     // Show a toast to indicate success
