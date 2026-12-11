@@ -18,10 +18,11 @@ data class Song(
     val genre: String = "نامشخص",
     val folder: String = "حافظه گوشی",
     val mimeType: String = "",
-    val bitrate: Int = 0
+    val bitrate: Int = 0,
+    val customArtworkUri: Uri? = null
 ) {
     val artworkUri: Uri
-        get() = ContentUris.withAppendedId(
+        get() = customArtworkUri ?: ContentUris.withAppendedId(
             Uri.parse("content://media/external/audio/albumart"),
             albumId
         )

@@ -7,6 +7,13 @@ data class Playlist(val name: String, val songIds: List<Long>)
 
 data class PlayEvent(val timestampMs: Long, val songId: Long)
 
+/** In-app edit of a song: custom title/artist/cover, keyed by MediaStore id. */
+data class SongOverride(
+    val title: String? = null,
+    val artist: String? = null,
+    val coverPath: String? = null
+)
+
 class Prefs(context: Context) {
     private val sp = context.getSharedPreferences("musictime_prefs", Context.MODE_PRIVATE)
 
@@ -69,6 +76,40 @@ class Prefs(context: Context) {
             .apply()
     }
 
+    // Overrides stored as lines: id<US>title<US>artist<US>coverPath (empty = unset)
+    fun overrides(): Map<Long, SongOverride> {
+        val raw = sp.getString(KEY_OVERRIDES, "") ?: ""
+        if (raw.isBlank()) return emptyMap()
+        return raw.split("\n").mapNotNull { line ->
+            val parts = line.split(SEP)
+            if (parts.size < 4) return@mapNotNull null
+            val id = parts[0].toLongOrNull() ?: return@mapNotNull null
+            id to SongOverride(
+                title = parts[1].ifBlank { null },
+                artist = parts[2].ifBlank { null },
+                coverPath = parts[3].ifBlank { null }
+            )
+        }.toMap()
+    }
+
+    fun saveOverride(songId: Long, override: SongOverride?) {
+        val updated = overrides().toMutableMap()
+        if (override == null ||
+            (override.title == null && override.artist == null && override.coverPath == null)
+        ) {
+            updated.remove(songId)
+        } else {
+            updated[songId] = override
+        }
+        fun clean(value: String?) =
+            value?.replace("\n", " ")?.replace(SEP, " ")?.trim().orEmpty()
+        val raw = updated.entries.joinToString("\n") { (id, o) ->
+            listOf(id.toString(), clean(o.title), clean(o.artist), clean(o.coverPath))
+                .joinToString(SEP)
+        }
+        sp.edit().putString(KEY_OVERRIDES, raw).apply()
+    }
+
     var equalizerEnabled: Boolean
         get() = sp.getBoolean(KEY_EQ_ENABLED, false)
         set(value) {
@@ -97,6 +138,7 @@ class Prefs(context: Context) {
         const val KEY_FAVORITES = "favorite_ids"
         const val KEY_PLAYLISTS = "playlists"
         const val KEY_EVENTS = "play_events"
+        const val KEY_OVERRIDES = "song_overrides"
         const val KEY_EQ_ENABLED = "eq_enabled"
         const val KEY_EQ_PRESET = "eq_preset"
         const val KEY_EQ_LEVELS = "eq_levels"

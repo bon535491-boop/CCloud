@@ -251,6 +251,8 @@ fun SongCard(
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit,
     onAddToPlaylist: () -> Unit,
+    onEditSong: (() -> Unit)? = null,
+    onDeleteSong: (() -> Unit)? = null,
     extraMenuLabel: String? = null,
     onExtraMenu: (() -> Unit)? = null
 ) {
@@ -334,12 +336,35 @@ fun SongCard(
                             onAddToPlaylist()
                         }
                     )
+                    if (onEditSong != null) {
+                        DropdownMenuItem(
+                            text = { Text("ویرایش آهنگ") },
+                            onClick = {
+                                menuOpen = false
+                                onEditSong()
+                            }
+                        )
+                    }
                     if (extraMenuLabel != null && onExtraMenu != null) {
                         DropdownMenuItem(
                             text = { Text(extraMenuLabel) },
                             onClick = {
                                 menuOpen = false
                                 onExtraMenu()
+                            }
+                        )
+                    }
+                    if (onDeleteSong != null) {
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    "حذف آهنگ",
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            },
+                            onClick = {
+                                menuOpen = false
+                                onDeleteSong()
                             }
                         )
                     }

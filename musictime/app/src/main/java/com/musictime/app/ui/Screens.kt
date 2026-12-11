@@ -122,6 +122,8 @@ fun DetailScreen(
     onBack: () -> Unit,
     onToggleFavorite: (Song) -> Unit,
     onAddToPlaylist: (Song) -> Unit,
+    onEditSong: ((Song) -> Unit)? = null,
+    onDeleteSong: ((Song) -> Unit)? = null,
     headerSong: Song? = null,
     onDeletePlaylist: (() -> Unit)? = null,
     onRemoveFromPlaylist: ((Song) -> Unit)? = null
@@ -277,6 +279,8 @@ fun DetailScreen(
                     onClick = { playerState.playQueue(songs, index) },
                     onToggleFavorite = { onToggleFavorite(song) },
                     onAddToPlaylist = { onAddToPlaylist(song) },
+                    onEditSong = onEditSong?.let { edit -> { edit(song) } },
+                    onDeleteSong = onDeleteSong?.let { delete -> { delete(song) } },
                     extraMenuLabel = if (onRemoveFromPlaylist != null) "حذف از این پلی‌لیست" else null,
                     onExtraMenu = onRemoveFromPlaylist?.let { remove -> { remove(song) } }
                 )
@@ -1004,7 +1008,9 @@ fun QueueScreen(
     favorites: Set<Long>,
     onBack: () -> Unit,
     onToggleFavorite: (Song) -> Unit,
-    onAddToPlaylist: (Song) -> Unit
+    onAddToPlaylist: (Song) -> Unit,
+    onEditSong: ((Song) -> Unit)? = null,
+    onDeleteSong: ((Song) -> Unit)? = null
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         ScreenHeader("صف پخش", onBack = onBack)
@@ -1027,7 +1033,9 @@ fun QueueScreen(
                         isFavorite = song.id in favorites,
                         onClick = { playerState.playQueue(songs, index) },
                         onToggleFavorite = { onToggleFavorite(song) },
-                        onAddToPlaylist = { onAddToPlaylist(song) }
+                        onAddToPlaylist = { onAddToPlaylist(song) },
+                        onEditSong = onEditSong?.let { edit -> { edit(song) } },
+                        onDeleteSong = onDeleteSong?.let { delete -> { delete(song) } }
                     )
                 }
             }

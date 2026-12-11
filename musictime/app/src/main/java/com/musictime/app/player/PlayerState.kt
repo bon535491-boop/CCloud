@@ -89,6 +89,43 @@ class PlayerState {
         refresh()
     }
 
+    /** Remove a deleted song from the queue; playback moves to the next item. */
+    fun removeSong(songId: Long) {
+        val p = player ?: run {
+            queueSongIds = queueSongIds - songId
+            return
+        }
+        for (index in p.mediaItemCount - 1 downTo 0) {
+            if (p.getMediaItemAt(index).mediaId == songId.toString()) {
+                p.removeMediaItem(index)
+            }
+        }
+        queueSongIds = queueSongIds - songId
+        refresh()
+    }
+
+    /** Refresh title/artist/artwork of queued items after an in-app edit. */
+    fun updateSongMetadata(song: Song) {
+        val p = player ?: return
+        for (index in 0 until p.mediaItemCount) {
+            val item = p.getMediaItemAt(index)
+            if (item.mediaId == song.id.toString()) {
+                val updated = item.buildUpon()
+                    .setMediaMetadata(
+                        MediaMetadata.Builder()
+                            .setTitle(song.title)
+                            .setArtist(song.artist)
+                            .setAlbumTitle(song.album)
+                            .setArtworkUri(song.artworkUri)
+                            .build()
+                    )
+                    .build()
+                p.replaceMediaItem(index, updated)
+            }
+        }
+        refresh()
+    }
+
     fun togglePlayPause() {
         val p = player ?: return
         if (p.isPlaying) {
