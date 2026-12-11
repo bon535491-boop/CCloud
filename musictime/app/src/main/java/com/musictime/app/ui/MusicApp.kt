@@ -23,55 +23,44 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Album
-import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Headphones
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Repeat
-import androidx.compose.material.icons.filled.RepeatOne
+import androidx.compose.material.icons.filled.PlaylistPlay
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.SettingsBrightness
 import androidx.compose.material.icons.filled.Shuffle
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material.icons.filled.Sort
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -86,6 +75,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -95,12 +85,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import coil.compose.AsyncImage
 import com.musictime.app.data.MusicRepository
+import com.musictime.app.data.Playlist
 import com.musictime.app.data.Prefs
 import com.musictime.app.data.Song
 import com.musictime.app.player.PlaybackService
@@ -108,21 +99,34 @@ import com.musictime.app.player.PlayerState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import java.util.Calendar
 import java.util.concurrent.Executor
+import kotlin.random.Random
 
-private enum class Tab(val label: String, val icon: ImageVector) {
-    SONGS("آهنگ‌ها", Icons.Filled.LibraryMusic),
-    ALBUMS("آلبوم‌ها", Icons.Filled.Album),
-    ARTISTS("خواننده‌ها", Icons.Filled.Person),
-    FAVORITES("علاقه‌مندی‌ها", Icons.Filled.Favorite),
+private enum class Section(val label: String, val icon: ImageVector) {
+    HOME("خانه", Icons.Filled.Home),
+    LIBRARY("کتابخانه", Icons.Filled.LibraryMusic),
     SETTINGS("تنظیمات", Icons.Filled.Settings)
 }
 
-private enum class SortMode(val label: String) {
-    TITLE("نام"),
-    NEWEST("تازه‌ترین"),
-    ARTIST("خواننده")
+private enum class LibraryTab(val label: String) {
+    SONGS("آهنگ‌ها"),
+    ALBUMS("آلبوم‌ها"),
+    ARTISTS("هنرمندان"),
+    PLAYLISTS("پلی‌لیست‌ها"),
+    GENRES("ژانرها"),
+    FOLDERS("پوشه‌ها"),
+    FAVORITES("علاقه‌مندی‌ها")
 }
+
+private enum class Overlay { NONE, EQUALIZER, STATS, LYRICS, QUEUE }
+
+private data class DetailState(
+    val title: String,
+    val songs: List<Song>,
+    val headerSong: Song? = null,
+    val playlistName: String? = null
+)
 
 @Composable
 fun MusicApp() {
@@ -130,6 +134,8 @@ fun MusicApp() {
     val prefs = remember { Prefs(context) }
     var themeMode by remember { mutableStateOf(prefs.themeMode) }
     var favorites by remember { mutableStateOf(prefs.favorites()) }
+    var playlists by remember { mutableStateOf(prefs.playlists()) }
+    var playEvents by remember { mutableStateOf(prefs.playEvents()) }
     val playerState = remember { PlayerState() }
 
     val audioPermission = if (Build.VERSION.SDK_INT >= 33) {
@@ -192,16 +198,45 @@ fun MusicApp() {
         }
     }
 
-    var tab by remember { mutableStateOf(Tab.SONGS) }
-    var detailTitle by remember { mutableStateOf<String?>(null) }
-    var detailSongs by remember { mutableStateOf<List<Song>>(emptyList()) }
+    var section by remember { mutableStateOf(Section.HOME) }
+    var libraryTab by remember { mutableStateOf(LibraryTab.SONGS) }
+    var detail by remember { mutableStateOf<DetailState?>(null) }
+    var overlay by remember { mutableStateOf(Overlay.NONE) }
     var showNowPlaying by remember { mutableStateOf(false) }
+    var addToPlaylistSong by remember { mutableStateOf<Song?>(null) }
+    var showCreatePlaylist by remember { mutableStateOf(false) }
+    var lastRecordedId by remember { mutableStateOf<Long?>(null) }
 
     val currentSong = songs.firstOrNull { it.id == playerState.currentSongId }
+
+    LaunchedEffect(playerState.currentSongId, playerState.isPlaying) {
+        val id = playerState.currentSongId
+        if (playerState.isPlaying && id != null && id != lastRecordedId) {
+            lastRecordedId = id
+            prefs.recordPlay(id)
+            playEvents = prefs.playEvents()
+        }
+        if (!playerState.isPlaying && id == null) lastRecordedId = null
+    }
 
     fun toggleFavorite(song: Song) {
         favorites = if (song.id in favorites) favorites - song.id else favorites + song.id
         prefs.saveFavorites(favorites)
+    }
+
+    fun savePlaylists(updated: List<Playlist>) {
+        playlists = updated
+        prefs.savePlaylists(updated)
+    }
+
+    val dailyMix = remember(songs) {
+        if (songs.isEmpty()) {
+            emptyList()
+        } else {
+            val cal = Calendar.getInstance()
+            val seed = cal.get(Calendar.YEAR) * 1000L + cal.get(Calendar.DAY_OF_YEAR)
+            songs.shuffled(Random(seed)).take(30)
+        }
     }
 
     MusicTimeTheme(mode = themeMode) {
@@ -214,33 +249,161 @@ fun MusicApp() {
                     if (!hasPermission) {
                         PermissionScreen(onRequest = { requestPermissions() })
                     } else {
-                        MainScaffold(
-                            tab = tab,
-                            onTabChange = {
-                                tab = it
-                                detailTitle = null
-                            },
-                            detailTitle = detailTitle,
-                            onCloseDetail = { detailTitle = null },
-                            songs = songs,
-                            detailSongs = detailSongs,
-                            loading = loading,
-                            favorites = favorites,
-                            currentSong = currentSong,
-                            playerState = playerState,
-                            themeMode = themeMode,
-                            onThemeChange = {
-                                themeMode = it
-                                prefs.themeMode = it
-                            },
-                            onToggleFavorite = { toggleFavorite(it) },
-                            onOpenGroup = { title, groupSongs ->
-                                detailTitle = title
-                                detailSongs = groupSongs
-                            },
-                            onReload = { reloadKey++ },
-                            onOpenNowPlaying = { showNowPlaying = true }
-                        )
+                        Scaffold(
+                            bottomBar = {
+                                Column {
+                                    if (currentSong != null && !showNowPlaying) {
+                                        MiniPlayer(
+                                            song = currentSong,
+                                            playerState = playerState,
+                                            onClick = { showNowPlaying = true }
+                                        )
+                                    }
+                                    NavigationBar(
+                                        containerColor = MaterialTheme.colorScheme.surface
+                                    ) {
+                                        Section.entries.forEach { item ->
+                                            NavigationBarItem(
+                                                selected = section == item && detail == null,
+                                                onClick = {
+                                                    section = item
+                                                    detail = null
+                                                    overlay = Overlay.NONE
+                                                },
+                                                icon = {
+                                                    Icon(item.icon, contentDescription = item.label)
+                                                },
+                                                label = {
+                                                    Text(item.label, fontWeight = FontWeight.Bold)
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        ) { padding ->
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(padding)
+                                    .statusBarsPadding()
+                            ) {
+                                when {
+                                    overlay == Overlay.EQUALIZER -> {
+                                        BackHandler { overlay = Overlay.NONE }
+                                        EqualizerScreen(onBack = { overlay = Overlay.NONE })
+                                    }
+                                    overlay == Overlay.STATS -> {
+                                        BackHandler { overlay = Overlay.NONE }
+                                        StatsScreen(
+                                            songs = songs,
+                                            events = playEvents,
+                                            onBack = { overlay = Overlay.NONE },
+                                            onPlaySong = { song ->
+                                                playerState.playQueue(listOf(song), 0)
+                                            }
+                                        )
+                                    }
+                                    overlay == Overlay.QUEUE -> {
+                                        BackHandler { overlay = Overlay.NONE }
+                                        QueueScreen(
+                                            songs = playerState.queueSongIds.mapNotNull { id ->
+                                                songs.firstOrNull { it.id == id }
+                                            },
+                                            playerState = playerState,
+                                            favorites = favorites,
+                                            onBack = { overlay = Overlay.NONE },
+                                            onToggleFavorite = { toggleFavorite(it) },
+                                            onAddToPlaylist = { addToPlaylistSong = it }
+                                        )
+                                    }
+                                    detail != null -> {
+                                        val currentDetail = detail!!
+                                        BackHandler { detail = null }
+                                        val detailSongs = if (currentDetail.playlistName != null) {
+                                            val ids = playlists
+                                                .firstOrNull { it.name == currentDetail.playlistName }
+                                                ?.songIds ?: emptyList()
+                                            ids.mapNotNull { id ->
+                                                songs.firstOrNull { it.id == id }
+                                            }
+                                        } else {
+                                            currentDetail.songs
+                                        }
+                                        DetailScreen(
+                                            title = currentDetail.title,
+                                            songs = detailSongs,
+                                            favorites = favorites,
+                                            playerState = playerState,
+                                            onBack = { detail = null },
+                                            onToggleFavorite = { toggleFavorite(it) },
+                                            onAddToPlaylist = { addToPlaylistSong = it },
+                                            headerSong = currentDetail.headerSong,
+                                            onDeletePlaylist = currentDetail.playlistName?.let { name ->
+                                                {
+                                                    savePlaylists(
+                                                        playlists.filter { it.name != name }
+                                                    )
+                                                    detail = null
+                                                }
+                                            },
+                                            onRemoveFromPlaylist = currentDetail.playlistName?.let { name ->
+                                                { song: Song ->
+                                                    savePlaylists(
+                                                        playlists.map { playlist ->
+                                                            if (playlist.name == name) {
+                                                                playlist.copy(
+                                                                    songIds = playlist.songIds - song.id
+                                                                )
+                                                            } else {
+                                                                playlist
+                                                            }
+                                                        }
+                                                    )
+                                                }
+                                            }
+                                        )
+                                    }
+                                    loading && songs.isEmpty() -> LoadingState()
+                                    section == Section.HOME -> HomeScreen(
+                                        songs = songs,
+                                        dailyMix = dailyMix,
+                                        favorites = favorites,
+                                        playerState = playerState,
+                                        onToggleFavorite = { toggleFavorite(it) },
+                                        onAddToPlaylist = { addToPlaylistSong = it },
+                                        onOpenDailyMix = {
+                                            detail = DetailState("میکس روزانه", dailyMix)
+                                        },
+                                        onOpenLibrary = { section = Section.LIBRARY }
+                                    )
+                                    section == Section.LIBRARY -> LibraryScreen(
+                                        songs = songs,
+                                        tab = libraryTab,
+                                        onTabChange = { libraryTab = it },
+                                        favorites = favorites,
+                                        playlists = playlists,
+                                        playerState = playerState,
+                                        onToggleFavorite = { toggleFavorite(it) },
+                                        onAddToPlaylist = { addToPlaylistSong = it },
+                                        onOpenDetail = { detail = it },
+                                        onCreatePlaylist = { showCreatePlaylist = true },
+                                        onOpenSettings = { section = Section.SETTINGS }
+                                    )
+                                    section == Section.SETTINGS -> SettingsScreen(
+                                        themeMode = themeMode,
+                                        onThemeChange = {
+                                            themeMode = it
+                                            prefs.themeMode = it
+                                        },
+                                        songCount = songs.size,
+                                        onReloadLibrary = { reloadKey++ },
+                                        onOpenEqualizer = { overlay = Overlay.EQUALIZER },
+                                        onOpenStats = { overlay = Overlay.STATS }
+                                    )
+                                }
+                            }
+                        }
                     }
 
                     if (showNowPlaying && currentSong != null) {
@@ -250,164 +413,316 @@ fun MusicApp() {
                             playerState = playerState,
                             isFavorite = currentSong.id in favorites,
                             onToggleFavorite = { toggleFavorite(currentSong) },
-                            onClose = { showNowPlaying = false }
+                            onClose = { showNowPlaying = false },
+                            onOpenLyrics = { overlay = Overlay.LYRICS },
+                            onOpenQueue = {
+                                showNowPlaying = false
+                                overlay = Overlay.QUEUE
+                            }
                         )
                     }
+                    if (overlay == Overlay.LYRICS && currentSong != null) {
+                        BackHandler { overlay = Overlay.NONE }
+                        Box(modifier = Modifier.statusBarsPadding()) {
+                            LyricsScreen(
+                                song = currentSong,
+                                onBack = { overlay = Overlay.NONE }
+                            )
+                        }
+                    }
+                }
+
+                addToPlaylistSong?.let { song ->
+                    AddToPlaylistDialog(
+                        song = song,
+                        playlists = playlists,
+                        onDismiss = { addToPlaylistSong = null },
+                        onToggleInPlaylist = { playlist ->
+                            savePlaylists(
+                                playlists.map { item ->
+                                    if (item.name == playlist.name) {
+                                        item.copy(
+                                            songIds = if (song.id in item.songIds) {
+                                                item.songIds - song.id
+                                            } else {
+                                                item.songIds + song.id
+                                            }
+                                        )
+                                    } else {
+                                        item
+                                    }
+                                }
+                            )
+                        },
+                        onCreatePlaylist = { name ->
+                            if (name.isNotBlank() && playlists.none { it.name == name }) {
+                                savePlaylists(playlists + Playlist(name, listOf(song.id)))
+                            }
+                            addToPlaylistSong = null
+                        }
+                    )
+                }
+                if (showCreatePlaylist) {
+                    CreatePlaylistDialog(
+                        onDismiss = { showCreatePlaylist = false },
+                        onCreate = { name ->
+                            if (name.isNotBlank() && playlists.none { it.name == name }) {
+                                savePlaylists(playlists + Playlist(name, emptyList()))
+                            }
+                            showCreatePlaylist = false
+                        }
+                    )
                 }
             }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun MainScaffold(
-    tab: Tab,
-    onTabChange: (Tab) -> Unit,
-    detailTitle: String?,
-    onCloseDetail: () -> Unit,
+private fun HomeScreen(
     songs: List<Song>,
-    detailSongs: List<Song>,
-    loading: Boolean,
+    dailyMix: List<Song>,
     favorites: Set<Long>,
-    currentSong: Song?,
     playerState: PlayerState,
-    themeMode: ThemeMode,
-    onThemeChange: (ThemeMode) -> Unit,
     onToggleFavorite: (Song) -> Unit,
-    onOpenGroup: (String, List<Song>) -> Unit,
-    onReload: () -> Unit,
-    onOpenNowPlaying: () -> Unit
+    onAddToPlaylist: (Song) -> Unit,
+    onOpenDailyMix: () -> Unit,
+    onOpenLibrary: () -> Unit
 ) {
-    BackHandler(enabled = detailTitle != null) { onCloseDetail() }
+    if (songs.isEmpty()) {
+        EmptyState(
+            icon = Icons.Filled.Headphones,
+            title = "آهنگی پیدا نشد",
+            message = "در حافظه گوشی شما فایل موسیقی‌ای پیدا نشد.\nچند آهنگ به گوشی اضافه کنید و برنامه را دوباره باز کنید."
+        )
+        return
+    }
+    val collage = remember(songs) { songs.shuffled(Random(42)).take(6) }
+    val newest = remember(songs) { songs.sortedByDescending { it.dateAddedSec }.take(5) }
+    val favoriteSongs = songs.filter { it.id in favorites }.take(3)
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(
-                            text = detailTitle ?: "موزیک‌تایم",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        if (detailTitle == null) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
+    ) {
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "میکس\nشما",
+                    style = MaterialTheme.typography.displayMedium.copy(lineHeight = 52.sp),
+                    fontWeight = FontWeight.ExtraBold,
+                    modifier = Modifier.weight(1f)
+                )
+                Box(
+                    modifier = Modifier
+                        .size(84.dp)
+                        .clip(CircleShape)
+                        .background(Pastel.Pink)
+                        .clickable { playerState.playShuffled(songs) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        Icons.Filled.Shuffle,
+                        contentDescription = "پخش تصادفی همه آهنگ‌ها",
+                        tint = Pastel.Navy,
+                        modifier = Modifier.size(38.dp)
+                    )
+                }
+            }
+        }
+        item {
+            // Tilted masonry-style artwork collage.
+            val heights = listOf(190, 130, 150, 210, 140, 170)
+            val rotations = listOf(-3f, 2f, 2.5f, -2f, -2.5f, 3f)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                for (column in 0..2) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        for (row in 0..1) {
+                            val index = column * 2 + row
+                            val song = collage.getOrNull(index)
+                            if (song != null) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(heights[index].dp)
+                                        .graphicsLayer { rotationZ = rotations[index] }
+                                        .clip(RoundedCornerShape(24.dp))
+                                        .background(Pastel.forIndex(index))
+                                        .clickable {
+                                            playerState.playQueue(
+                                                songs,
+                                                songs.indexOf(song).coerceAtLeast(0)
+                                            )
+                                        },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        Icons.Filled.MusicNote,
+                                        contentDescription = null,
+                                        tint = Pastel.Navy.copy(alpha = 0.45f),
+                                        modifier = Modifier.size(44.dp)
+                                    )
+                                    AsyncImage(
+                                        model = song.artworkUri,
+                                        contentDescription = song.title,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        item {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .clickable(onClick = onOpenDailyMix),
+                shape = RoundedCornerShape(32.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            ) {
+                Column(modifier = Modifier.padding(20.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CollageArtwork(songs = dailyMix, size = 96.dp)
+                        Spacer(Modifier.width(16.dp))
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "${faNumber(songs.size)} آهنگ در گوشی شما",
+                                "میکس روزانه",
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.ExtraBold
+                            )
+                            Text(
+                                "${faNumber(dailyMix.size)} آهنگ • ${formatTotalDuration(dailyMix)}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                "هر روز یک ترکیب تازه از آهنگ‌های شما",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
-                },
-                navigationIcon = {
-                    if (detailTitle != null) {
-                        IconButton(onClick = onCloseDetail) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت")
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
-            )
-        },
-        bottomBar = {
-            Column {
-                if (currentSong != null) {
-                    MiniPlayer(
-                        song = currentSong,
-                        playerState = playerState,
-                        onClick = onOpenNowPlaying
+                    Spacer(Modifier.height(16.dp))
+                    PlayShuffleButtons(
+                        onPlay = { playerState.playQueue(dailyMix, 0) },
+                        onShuffle = { playerState.playShuffled(dailyMix) }
                     )
-                }
-                NavigationBar {
-                    Tab.entries.forEach { item ->
-                        NavigationBarItem(
-                            selected = tab == item && detailTitle == null,
-                            onClick = { onTabChange(item) },
-                            icon = { Icon(item.icon, contentDescription = item.label) },
-                            label = { Text(item.label, maxLines = 1) }
-                        )
-                    }
                 }
             }
         }
-    ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            when {
-                loading && songs.isEmpty() -> LoadingState()
-                detailTitle != null -> SongList(
-                    songs = detailSongs,
-                    favorites = favorites,
-                    currentSongId = playerState.currentSongId,
-                    isPlaying = playerState.isPlaying,
-                    onSongClick = { index -> playerState.playQueue(detailSongs, index) },
-                    onToggleFavorite = onToggleFavorite,
-                    emptyText = "آهنگی در این بخش نیست"
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "تازه‌ترین آهنگ‌ها",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    modifier = Modifier.weight(1f)
                 )
-                tab == Tab.SONGS -> SongsTab(
-                    songs = songs,
-                    favorites = favorites,
-                    playerState = playerState,
-                    onToggleFavorite = onToggleFavorite
+                Text(
+                    "همه کتابخانه",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .clickable(onClick = onOpenLibrary)
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
                 )
-                tab == Tab.ALBUMS -> GroupList(
-                    groups = songs.groupBy { it.album }
-                        .entries
-                        .sortedBy { it.key.lowercase() }
-                        .map { it.key to it.value },
-                    icon = Icons.Filled.Album,
-                    onOpenGroup = onOpenGroup
-                )
-                tab == Tab.ARTISTS -> GroupList(
-                    groups = songs.groupBy { it.artist }
-                        .entries
-                        .sortedBy { it.key.lowercase() }
-                        .map { it.key to it.value },
-                    icon = Icons.Filled.Person,
-                    onOpenGroup = onOpenGroup
-                )
-                tab == Tab.FAVORITES -> SongList(
-                    songs = songs.filter { it.id in favorites },
-                    favorites = favorites,
-                    currentSongId = playerState.currentSongId,
-                    isPlaying = playerState.isPlaying,
-                    onSongClick = { index ->
-                        playerState.playQueue(songs.filter { it.id in favorites }, index)
+            }
+        }
+        itemsIndexed(newest, key = { _, song -> song.id }) { _, song ->
+            Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                SongCard(
+                    song = song,
+                    isCurrent = song.id == playerState.currentSongId,
+                    isPlaying = playerState.isPlaying && song.id == playerState.currentSongId,
+                    isFavorite = song.id in favorites,
+                    onClick = {
+                        playerState.playQueue(songs, songs.indexOf(song).coerceAtLeast(0))
                     },
-                    onToggleFavorite = onToggleFavorite,
-                    emptyText = "هنوز آهنگی را به علاقه‌مندی‌ها اضافه نکرده‌اید.\nروی قلب کنار هر آهنگ بزنید."
+                    onToggleFavorite = { onToggleFavorite(song) },
+                    onAddToPlaylist = { onAddToPlaylist(song) }
                 )
-                tab == Tab.SETTINGS -> SettingsTab(
-                    themeMode = themeMode,
-                    onThemeChange = onThemeChange,
-                    songCount = songs.size,
-                    onReload = onReload
+            }
+        }
+        if (favoriteSongs.isNotEmpty()) {
+            item {
+                Text(
+                    "علاقه‌مندی‌های شما",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    modifier = Modifier.padding(horizontal = 20.dp)
                 )
+            }
+            itemsIndexed(favoriteSongs, key = { _, song -> "fav-${song.id}" }) { _, song ->
+                Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    SongCard(
+                        song = song,
+                        isCurrent = song.id == playerState.currentSongId,
+                        isPlaying = playerState.isPlaying && song.id == playerState.currentSongId,
+                        isFavorite = true,
+                        onClick = {
+                            playerState.playQueue(
+                                songs.filter { it.id in favorites },
+                                songs.filter { it.id in favorites }.indexOf(song)
+                                    .coerceAtLeast(0)
+                            )
+                        },
+                        onToggleFavorite = { onToggleFavorite(song) },
+                        onAddToPlaylist = { onAddToPlaylist(song) }
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun SongsTab(
+private fun LibraryScreen(
     songs: List<Song>,
+    tab: LibraryTab,
+    onTabChange: (LibraryTab) -> Unit,
     favorites: Set<Long>,
+    playlists: List<Playlist>,
     playerState: PlayerState,
-    onToggleFavorite: (Song) -> Unit
+    onToggleFavorite: (Song) -> Unit,
+    onAddToPlaylist: (Song) -> Unit,
+    onOpenDetail: (DetailState) -> Unit,
+    onCreatePlaylist: () -> Unit,
+    onOpenSettings: () -> Unit
 ) {
     var query by remember { mutableStateOf("") }
-    var sortMode by remember { mutableStateOf(SortMode.TITLE) }
+    var sortMode by remember { mutableIntStateOf(0) } // 0 title, 1 newest, 2 artist
+    val sortLabels = listOf("نام", "تازه‌ترین", "هنرمند")
 
-    val visible = remember(songs, query, sortMode) {
-        val filtered = if (query.isBlank()) {
+    val filteredSongs = remember(songs, query) {
+        if (query.isBlank()) {
             songs
         } else {
             songs.filter {
@@ -416,619 +731,685 @@ private fun SongsTab(
                     it.album.contains(query, ignoreCase = true)
             }
         }
+    }
+    val sortedSongs = remember(filteredSongs, sortMode) {
         when (sortMode) {
-            SortMode.TITLE -> filtered.sortedBy { it.title.lowercase() }
-            SortMode.NEWEST -> filtered.sortedByDescending { it.dateAddedSec }
-            SortMode.ARTIST -> filtered.sortedWith(
+            1 -> filteredSongs.sortedByDescending { it.dateAddedSec }
+            2 -> filteredSongs.sortedWith(
                 compareBy({ it.artist.lowercase() }, { it.title.lowercase() })
             )
+            else -> filteredSongs.sortedBy { it.title.lowercase() }
         }
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            placeholder = { Text("جستجوی آهنگ، خواننده یا آلبوم…") },
-            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "جستجو") },
-            singleLine = true,
-            shape = RoundedCornerShape(16.dp)
-        )
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                "مرتب‌سازی:",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                "کتابخانه",
+                style = MaterialTheme.typography.displaySmall,
+                fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.weight(1f)
             )
-            SortMode.entries.forEach { mode ->
-                FilterChip(
-                    selected = sortMode == mode,
-                    onClick = { sortMode = mode },
-                    label = { Text(mode.label) }
+            Box(
+                modifier = Modifier
+                    .size(52.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primaryContainer)
+                    .clickable(onClick = onOpenSettings),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Filled.Settings,
+                    contentDescription = "تنظیمات",
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
         }
-        if (songs.isEmpty()) {
-            EmptyState(
-                icon = Icons.Filled.Headphones,
-                title = "آهنگی پیدا نشد",
-                message = "در حافظه گوشی شما فایل موسیقی‌ای پیدا نشد.\nچند آهنگ به گوشی اضافه کنید و برنامه را دوباره باز کنید."
-            )
-        } else {
-            SongList(
-                songs = visible,
-                favorites = favorites,
-                currentSongId = playerState.currentSongId,
-                isPlaying = playerState.isPlaying,
-                onSongClick = { index -> playerState.playQueue(visible, index) },
-                onToggleFavorite = onToggleFavorite,
-                emptyText = "برای «$query» چیزی پیدا نشد"
-            )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surface)
+                .padding(horizontal = 18.dp, vertical = 4.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Filled.Search,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text("جستجو در کتابخانه…") },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f),
+                    colors = androidx.compose.material3.TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent
+                    )
+                )
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            items(LibraryTab.entries) { item ->
+                PillChip(
+                    label = item.label,
+                    selected = tab == item,
+                    onClick = { onTabChange(item) }
+                )
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+
+        Box(modifier = Modifier.weight(1f)) {
+            when (tab) {
+                LibraryTab.SONGS -> Column(modifier = Modifier.fillMaxSize()) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(Pastel.Pink)
+                                .clickable { playerState.playShuffled(sortedSongs) }
+                                .padding(horizontal = 22.dp, vertical = 13.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    Icons.Filled.Shuffle,
+                                    contentDescription = null,
+                                    tint = Pastel.Navy
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    "تصادفی",
+                                    fontWeight = FontWeight.Bold,
+                                    color = Pastel.Navy
+                                )
+                            }
+                        }
+                        Box(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surface)
+                                .clickable { sortMode = (sortMode + 1) % 3 }
+                                .padding(horizontal = 18.dp, vertical = 13.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    Icons.Filled.Sort,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    sortLabels[sortMode],
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                        Spacer(Modifier.weight(1f))
+                        Text(
+                            "${faNumber(sortedSongs.size)} آهنگ",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    SongCardList(
+                        songs = sortedSongs,
+                        favorites = favorites,
+                        playerState = playerState,
+                        onToggleFavorite = onToggleFavorite,
+                        onAddToPlaylist = onAddToPlaylist,
+                        emptyMessage = if (songs.isEmpty()) {
+                            "آهنگی روی گوشی پیدا نشد."
+                        } else {
+                            "برای «$query» چیزی پیدا نشد."
+                        }
+                    )
+                }
+                LibraryTab.ALBUMS -> AlbumGrid(
+                    songs = filteredSongs,
+                    onOpenDetail = onOpenDetail
+                )
+                LibraryTab.ARTISTS -> GroupCardList(
+                    groups = groupSongs(filteredSongs) { it.artist },
+                    icon = Icons.Filled.Person,
+                    onOpenDetail = onOpenDetail
+                )
+                LibraryTab.PLAYLISTS -> PlaylistList(
+                    playlists = playlists,
+                    songs = songs,
+                    onCreatePlaylist = onCreatePlaylist,
+                    onOpenDetail = onOpenDetail
+                )
+                LibraryTab.GENRES -> GenreGrid(
+                    songs = filteredSongs,
+                    onOpenDetail = onOpenDetail
+                )
+                LibraryTab.FOLDERS -> GroupCardList(
+                    groups = groupSongs(filteredSongs) { it.folder },
+                    icon = Icons.Filled.Folder,
+                    onOpenDetail = onOpenDetail
+                )
+                LibraryTab.FAVORITES -> SongCardList(
+                    songs = sortedSongs.filter { it.id in favorites },
+                    favorites = favorites,
+                    playerState = playerState,
+                    onToggleFavorite = onToggleFavorite,
+                    onAddToPlaylist = onAddToPlaylist,
+                    emptyMessage = "هنوز آهنگی را به علاقه‌مندی‌ها اضافه نکرده‌اید.\nاز منوی ⋮ کنار هر آهنگ آن را اضافه کنید."
+                )
+            }
         }
     }
 }
 
+private fun groupSongs(
+    songs: List<Song>,
+    key: (Song) -> String
+): List<Pair<String, List<Song>>> =
+    songs.groupBy(key).entries
+        .sortedBy { it.key.lowercase() }
+        .map { it.key to it.value }
+
 @Composable
-private fun SongList(
+private fun SongCardList(
     songs: List<Song>,
     favorites: Set<Long>,
-    currentSongId: Long?,
-    isPlaying: Boolean,
-    onSongClick: (Int) -> Unit,
+    playerState: PlayerState,
     onToggleFavorite: (Song) -> Unit,
-    emptyText: String
+    onAddToPlaylist: (Song) -> Unit,
+    emptyMessage: String
 ) {
     if (songs.isEmpty()) {
         EmptyState(
             icon = Icons.Filled.MusicNote,
             title = "خالی است",
-            message = emptyText
+            message = emptyMessage
         )
         return
     }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         itemsIndexed(songs, key = { _, song -> song.id }) { index, song ->
-            SongRow(
+            SongCard(
                 song = song,
-                isCurrent = song.id == currentSongId,
-                isPlaying = isPlaying && song.id == currentSongId,
+                isCurrent = song.id == playerState.currentSongId,
+                isPlaying = playerState.isPlaying && song.id == playerState.currentSongId,
                 isFavorite = song.id in favorites,
-                onClick = { onSongClick(index) },
-                onToggleFavorite = { onToggleFavorite(song) }
+                onClick = { playerState.playQueue(songs, index) },
+                onToggleFavorite = { onToggleFavorite(song) },
+                onAddToPlaylist = { onAddToPlaylist(song) }
             )
         }
+        item { Spacer(Modifier.height(12.dp)) }
     }
 }
 
 @Composable
-private fun SongRow(
-    song: Song,
-    isCurrent: Boolean,
-    isPlaying: Boolean,
-    isFavorite: Boolean,
-    onClick: () -> Unit,
-    onToggleFavorite: () -> Unit
+private fun AlbumGrid(
+    songs: List<Song>,
+    onOpenDetail: (DetailState) -> Unit
 ) {
-    val container = if (isCurrent) {
-        MaterialTheme.colorScheme.primaryContainer
-    } else {
-        Color.Transparent
+    val albums = groupSongs(songs) { it.album }
+    if (albums.isEmpty()) {
+        EmptyState(Icons.Filled.Album, "آلبومی نیست", "آهنگی روی گوشی پیدا نشد.")
+        return
     }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(container)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(2),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Artwork(song = song, size = 54.dp, corner = 12.dp)
-        Spacer(Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = song.title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
-                color = if (isCurrent) {
-                    MaterialTheme.colorScheme.onPrimaryContainer
-                } else {
-                    MaterialTheme.colorScheme.onSurface
+        gridItems(albums, key = { it.first }) { (album, albumSongs) ->
+            val tint = Pastel.forName(album)
+            Card(
+                modifier = Modifier.clickable {
+                    onOpenDetail(
+                        DetailState(album, albumSongs, headerSong = albumSongs.firstOrNull())
+                    )
                 },
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = "${song.artist} • ${formatTime(song.durationMs)}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-        if (isCurrent) {
-            Icon(
-                imageVector = if (isPlaying) Icons.Filled.GraphicEq else Icons.Filled.Pause,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(22.dp)
-            )
-        }
-        IconButton(onClick = onToggleFavorite) {
-            Icon(
-                imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                contentDescription = "علاقه‌مندی",
-                tint = if (isFavorite) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
+                shape = RoundedCornerShape(28.dp),
+                colors = CardDefaults.cardColors(containerColor = tint),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            ) {
+                Column {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(130.dp)
+                            .background(tint),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Filled.Album,
+                            contentDescription = null,
+                            tint = Pastel.Navy.copy(alpha = 0.45f),
+                            modifier = Modifier.size(52.dp)
+                        )
+                        AsyncImage(
+                            model = albumSongs.firstOrNull()?.artworkUri,
+                            contentDescription = album,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(
+                                    Brush.verticalGradient(
+                                        colors = listOf(Color.Transparent, tint),
+                                        startY = 140f
+                                    )
+                                )
+                        )
+                    }
+                    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                        Text(
+                            album,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Pastel.Navy,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            "${albumSongs.firstOrNull()?.artist.orEmpty()} • ${faNumber(albumSongs.size)} آهنگ",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Pastel.Navy.copy(alpha = 0.75f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
-            )
+            }
         }
+        item { Spacer(Modifier.height(12.dp)) }
     }
 }
 
 @Composable
-private fun GroupList(
+private fun GenreGrid(
+    songs: List<Song>,
+    onOpenDetail: (DetailState) -> Unit
+) {
+    val genres = groupSongs(songs) { it.genre }
+    if (genres.isEmpty()) {
+        EmptyState(Icons.Filled.MusicNote, "ژانری نیست", "آهنگی روی گوشی پیدا نشد.")
+        return
+    }
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(2),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        gridItems(genres, key = { it.first }) { (genre, genreSongs) ->
+            Card(
+                modifier = Modifier
+                    .height(150.dp)
+                    .clickable { onOpenDetail(DetailState(genre, genreSongs)) },
+                shape = RoundedCornerShape(28.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = Pastel.forName(genre)
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(18.dp),
+                    verticalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Icon(
+                        Icons.Filled.MusicNote,
+                        contentDescription = null,
+                        tint = Pastel.Navy.copy(alpha = 0.7f),
+                        modifier = Modifier.size(44.dp)
+                    )
+                    Column {
+                        Text(
+                            genre,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Pastel.Navy,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            "${faNumber(genreSongs.size)} آهنگ",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Pastel.Navy.copy(alpha = 0.75f)
+                        )
+                    }
+                }
+            }
+        }
+        item { Spacer(Modifier.height(12.dp)) }
+    }
+}
+
+@Composable
+private fun GroupCardList(
     groups: List<Pair<String, List<Song>>>,
     icon: ImageVector,
-    onOpenGroup: (String, List<Song>) -> Unit
+    onOpenDetail: (DetailState) -> Unit
 ) {
     if (groups.isEmpty()) {
-        EmptyState(
-            icon = icon,
-            title = "خالی است",
-            message = "هنوز آهنگی در گوشی پیدا نشده است."
-        )
+        EmptyState(icon, "خالی است", "آهنگی روی گوشی پیدا نشد.")
         return
     }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         items(groups, key = { it.first }) { (name, groupSongs) ->
-            Row(
+            Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .clickable { onOpenGroup(name, groupSongs) }
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .clickable {
+                        onOpenDetail(
+                            DetailState(
+                                name,
+                                groupSongs,
+                                headerSong = if (icon == Icons.Filled.Person) {
+                                    null
+                                } else {
+                                    groupSongs.firstOrNull()
+                                }
+                            )
+                        )
+                    },
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
             ) {
-                if (icon == Icons.Filled.Album && groupSongs.isNotEmpty()) {
-                    Artwork(song = groupSongs.first(), size = 54.dp, corner = 12.dp)
-                } else {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Box(
                         modifier = Modifier
-                            .size(54.dp)
+                            .size(60.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer),
+                            .background(Pastel.forName(name)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             icon,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer
+                            tint = Pastel.Navy,
+                            modifier = Modifier.size(30.dp)
                         )
                     }
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = name,
-                        style = MaterialTheme.typography.bodyLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = "${faNumber(groupSongs.size)} آهنگ",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SettingsTab(
-    themeMode: ThemeMode,
-    onThemeChange: (ThemeMode) -> Unit,
-    songCount: Int,
-    onReload: () -> Unit
-) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        item {
-            Text(
-                "ظاهر برنامه",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(Modifier.height(8.dp))
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
-                ),
-                shape = RoundedCornerShape(20.dp)
-            ) {
-                Column(modifier = Modifier.padding(vertical = 8.dp)) {
-                    ThemeOption(
-                        label = "هماهنگ با گوشی",
-                        icon = Icons.Filled.SettingsBrightness,
-                        selected = themeMode == ThemeMode.SYSTEM,
-                        onClick = { onThemeChange(ThemeMode.SYSTEM) }
-                    )
-                    ThemeOption(
-                        label = "روشن",
-                        icon = Icons.Filled.LightMode,
-                        selected = themeMode == ThemeMode.LIGHT,
-                        onClick = { onThemeChange(ThemeMode.LIGHT) }
-                    )
-                    ThemeOption(
-                        label = "تیره",
-                        icon = Icons.Filled.DarkMode,
-                        selected = themeMode == ThemeMode.DARK,
-                        onClick = { onThemeChange(ThemeMode.DARK) }
-                    )
-                }
-            }
-            Text(
-                "انتخاب شما ذخیره می‌شود و دفعه بعد هم همان می‌ماند.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp)
-            )
-        }
-        item {
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
-                ),
-                shape = RoundedCornerShape(20.dp)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.Info, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(14.dp))
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "درباره موزیک‌تایم",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
+                            name,
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            "${faNumber(groupSongs.size)} آهنگ",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        "نسخه ۱.۰.۰ • ${faNumber(songCount)} آهنگ در کتابخانه\n" +
-                            "پخش آهنگ‌های ذخیره‌شده روی گوشی، بدون نیاز به اینترنت و بدون حساب کاربری.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    Button(onClick = onReload) {
-                        Icon(Icons.Filled.Refresh, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text("به‌روزرسانی کتابخانه")
-                    }
                 }
             }
         }
+        item { Spacer(Modifier.height(12.dp)) }
     }
 }
 
 @Composable
-private fun ThemeOption(
-    label: String,
-    icon: ImageVector,
-    selected: Boolean,
-    onClick: () -> Unit
+private fun PlaylistList(
+    playlists: List<Playlist>,
+    songs: List<Song>,
+    onCreatePlaylist: () -> Unit,
+    onOpenDetail: (DetailState) -> Unit
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(icon, contentDescription = null)
-        Spacer(Modifier.width(12.dp))
-        Text(label, modifier = Modifier.weight(1f))
-        RadioButton(selected = selected, onClick = onClick)
-    }
-}
-
-@Composable
-private fun MiniPlayer(
-    song: Song,
-    playerState: PlayerState,
-    onClick: () -> Unit
-) {
-    val progress = if (playerState.durationMs > 0) {
-        (playerState.positionMs.toFloat() / playerState.durationMs.toFloat()).coerceIn(0f, 1f)
-    } else {
-        0f
-    }
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 6.dp)
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-    ) {
-        Column {
-            Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically
+    Column(modifier = Modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(Pastel.Pink)
+                    .clickable(onClick = onCreatePlaylist)
+                    .padding(horizontal = 22.dp, vertical = 13.dp)
             ) {
-                Artwork(song = song, size = 48.dp, corner = 10.dp)
-                Spacer(Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = song.title,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = song.artist,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Add, contentDescription = null, tint = Pastel.Navy)
+                    Spacer(Modifier.width(6.dp))
+                    Text("جدید", fontWeight = FontWeight.Bold, color = Pastel.Navy)
                 }
-                IconButton(onClick = { playerState.previous() }) {
-                    Icon(Icons.Filled.SkipPrevious, contentDescription = "قبلی")
-                }
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary)
-                        .clickable { playerState.togglePlayPause() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = if (playerState.isPlaying) {
-                            Icons.Filled.Pause
-                        } else {
-                            Icons.Filled.PlayArrow
-                        },
-                        contentDescription = "پخش یا توقف",
-                        tint = MaterialTheme.colorScheme.onPrimary
-                    )
-                }
-                IconButton(onClick = { playerState.next() }) {
-                    Icon(Icons.Filled.SkipNext, contentDescription = "بعدی")
-                }
-            }
-            LinearProgressIndicator(
-                progress = { progress },
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-    }
-}
-
-@Composable
-private fun NowPlayingScreen(
-    song: Song,
-    playerState: PlayerState,
-    isFavorite: Boolean,
-    onToggleFavorite: () -> Unit,
-    onClose: () -> Unit
-) {
-    var scrubValue by remember(song.id) { mutableStateOf<Float?>(null) }
-    val duration = playerState.durationMs.coerceAtLeast(1L)
-    val shownPosition = scrubValue?.toLong() ?: playerState.positionMs
-
-    val gradient = Brush.verticalGradient(
-        colors = listOf(
-            MaterialTheme.colorScheme.primaryContainer,
-            MaterialTheme.colorScheme.background
-        )
-    )
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(gradient)
-            .statusBarsPadding()
-            .padding(horizontal = 24.dp, vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onClose) {
-                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "بستن")
-            }
-            Text(
-                "در حال پخش",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f),
-                textAlign = TextAlign.Center
-            )
-            IconButton(onClick = onToggleFavorite) {
-                Icon(
-                    imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                    contentDescription = "علاقه‌مندی",
-                    tint = if (isFavorite) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    }
-                )
-            }
-        }
-
-        Spacer(Modifier.height(20.dp))
-        Artwork(song = song, size = 300.dp, corner = 28.dp)
-        Spacer(Modifier.height(28.dp))
-
-        Text(
-            text = song.title,
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = "${song.artist} • ${song.album}",
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-
-        Spacer(Modifier.height(24.dp))
-        Slider(
-            value = shownPosition.toFloat().coerceIn(0f, duration.toFloat()),
-            onValueChange = { scrubValue = it },
-            onValueChangeFinished = {
-                scrubValue?.let { playerState.seekTo(it.toLong()) }
-                scrubValue = null
-            },
-            valueRange = 0f..duration.toFloat(),
-            modifier = Modifier.fillMaxWidth()
-        )
-        Row(modifier = Modifier.fillMaxWidth()) {
-            Text(formatTime(shownPosition), style = MaterialTheme.typography.bodySmall)
-            Spacer(Modifier.weight(1f))
-            Text(formatTime(duration), style = MaterialTheme.typography.bodySmall)
-        }
-
-        Spacer(Modifier.height(16.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = { playerState.toggleShuffle() }) {
-                Icon(
-                    Icons.Filled.Shuffle,
-                    contentDescription = "پخش تصادفی",
-                    tint = if (playerState.shuffle) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    }
-                )
-            }
-            IconButton(onClick = { playerState.previous() }, modifier = Modifier.size(56.dp)) {
-                Icon(
-                    Icons.Filled.SkipPrevious,
-                    contentDescription = "قبلی",
-                    modifier = Modifier.size(36.dp)
-                )
             }
             Box(
                 modifier = Modifier
-                    .size(76.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary)
-                    .clickable { playerState.togglePlayPause() },
-                contentAlignment = Alignment.Center
+                    .background(MaterialTheme.colorScheme.primaryContainer)
+                    .padding(horizontal = 22.dp, vertical = 13.dp)
             ) {
-                Icon(
-                    imageVector = if (playerState.isPlaying) {
-                        Icons.Filled.Pause
-                    } else {
-                        Icons.Filled.PlayArrow
-                    },
-                    contentDescription = "پخش یا توقف",
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(42.dp)
-                )
-            }
-            IconButton(onClick = { playerState.next() }, modifier = Modifier.size(56.dp)) {
-                Icon(
-                    Icons.Filled.SkipNext,
-                    contentDescription = "بعدی",
-                    modifier = Modifier.size(36.dp)
-                )
-            }
-            IconButton(onClick = { playerState.cycleRepeat() }) {
-                Icon(
-                    imageVector = if (playerState.repeatMode == Player.REPEAT_MODE_ONE) {
-                        Icons.Filled.RepeatOne
-                    } else {
-                        Icons.Filled.Repeat
-                    },
-                    contentDescription = "تکرار",
-                    tint = if (playerState.repeatMode != Player.REPEAT_MODE_OFF) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    }
+                Text(
+                    "${faNumber(playlists.size)} پلی‌لیست",
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
         }
-        Spacer(Modifier.height(12.dp))
-        Text(
-            text = when {
-                playerState.shuffle && playerState.repeatMode == Player.REPEAT_MODE_ONE ->
-                    "پخش تصادفی روشن • تکرار همین آهنگ"
-                playerState.shuffle -> "پخش تصادفی روشن"
-                playerState.repeatMode == Player.REPEAT_MODE_ONE -> "تکرار همین آهنگ"
-                playerState.repeatMode == Player.REPEAT_MODE_ALL -> "تکرار همه آهنگ‌ها"
-                else -> ""
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.primary
-        )
+        Spacer(Modifier.height(14.dp))
+        if (playlists.isEmpty()) {
+            EmptyState(
+                icon = Icons.Filled.PlaylistPlay,
+                title = "پلی‌لیستی ندارید",
+                message = "با دکمه «جدید» اولین پلی‌لیست خود را بسازید،\nیا از منوی ⋮ کنار هر آهنگ آن را به پلی‌لیست اضافه کنید."
+            )
+            return
+        }
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            items(playlists, key = { it.name }) { playlist ->
+                val playlistSongs = playlist.songIds.mapNotNull { id ->
+                    songs.firstOrNull { it.id == id }
+                }
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            onOpenDetail(
+                                DetailState(
+                                    title = playlist.name,
+                                    songs = playlistSongs,
+                                    playlistName = playlist.name
+                                )
+                            )
+                        },
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        CollageArtwork(songs = playlistSongs, size = 64.dp)
+                        Spacer(Modifier.width(14.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                playlist.name,
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                "${faNumber(playlistSongs.size)} آهنگ • ${formatTotalDuration(playlistSongs)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+            item { Spacer(Modifier.height(12.dp)) }
+        }
     }
 }
 
 @Composable
-private fun Artwork(song: Song, size: androidx.compose.ui.unit.Dp, corner: androidx.compose.ui.unit.Dp) {
-    Box(
-        modifier = Modifier
-            .size(size)
-            .clip(RoundedCornerShape(corner))
-            .background(MaterialTheme.colorScheme.primaryContainer),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            Icons.Filled.MusicNote,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.size(size * 0.45f)
-        )
-        AsyncImage(
-            model = song.artworkUri,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
-    }
+private fun AddToPlaylistDialog(
+    song: Song,
+    playlists: List<Playlist>,
+    onDismiss: () -> Unit,
+    onToggleInPlaylist: (Playlist) -> Unit,
+    onCreatePlaylist: (String) -> Unit
+) {
+    var newName by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("افزودن به پلی‌لیست", fontWeight = FontWeight.Bold) },
+        text = {
+            Column {
+                Text(
+                    song.title,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(Modifier.height(12.dp))
+                if (playlists.isEmpty()) {
+                    Text("هنوز پلی‌لیستی ندارید؛ یکی بسازید:")
+                } else {
+                    playlists.forEach { playlist ->
+                        val contains = song.id in playlist.songIds
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(
+                                    if (contains) {
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.surfaceVariant
+                                    }
+                                )
+                                .clickable { onToggleInPlaylist(playlist) }
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                Icons.Filled.PlaylistPlay,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                playlist.name,
+                                modifier = Modifier.weight(1f),
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            if (contains) {
+                                Icon(
+                                    Icons.Filled.Check,
+                                    contentDescription = "در این پلی‌لیست هست",
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = newName,
+                    onValueChange = { newName = it },
+                    label = { Text("نام پلی‌لیست جدید") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp)
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { onCreatePlaylist(newName.trim()) },
+                enabled = newName.isNotBlank()
+            ) {
+                Text("ساختن و افزودن")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("بستن") }
+        }
+    )
+}
+
+@Composable
+private fun CreatePlaylistDialog(
+    onDismiss: () -> Unit,
+    onCreate: (String) -> Unit
+) {
+    var name by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("پلی‌لیست جدید", fontWeight = FontWeight.Bold) },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text("نام پلی‌لیست") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp)
+            )
+        },
+        confirmButton = {
+            Button(onClick = { onCreate(name.trim()) }, enabled = name.isNotBlank()) {
+                Text("ساختن")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("لغو") }
+        }
+    )
 }
 
 @Composable
@@ -1042,23 +1423,23 @@ private fun PermissionScreen(onRequest: () -> Unit) {
     ) {
         Box(
             modifier = Modifier
-                .size(110.dp)
+                .size(120.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
+                .background(Pastel.Pink),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 Icons.Filled.Headphones,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(56.dp)
+                tint = Pastel.Navy,
+                modifier = Modifier.size(60.dp)
             )
         }
         Spacer(Modifier.height(24.dp))
         Text(
-            "به موزیک‌تایم خوش آمدید",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
+            "به موزیک‌تایم\nخوش آمدید",
+            style = MaterialTheme.typography.displaySmall.copy(lineHeight = 44.sp),
+            fontWeight = FontWeight.ExtraBold,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(12.dp))
@@ -1069,10 +1450,23 @@ private fun PermissionScreen(onRequest: () -> Unit) {
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(28.dp))
-        Button(onClick = onRequest, modifier = Modifier.fillMaxWidth()) {
-            Text("دادن اجازه دسترسی")
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primary)
+                .clickable(onClick = onRequest)
+                .padding(vertical = 18.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                "دادن اجازه دسترسی",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimary
+            )
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(14.dp))
         Text(
             "اگر اجازه را رد کردید، از تنظیمات گوشی ← برنامه‌ها ← موزیک‌تایم ← مجوزها آن را روشن کنید.",
             style = MaterialTheme.typography.bodySmall,
@@ -1088,50 +1482,7 @@ private fun LoadingState() {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             CircularProgressIndicator()
             Spacer(Modifier.height(16.dp))
-            Text("در حال خواندن آهنگ‌های گوشی…")
+            Text("در حال خواندن آهنگ‌های گوشی…", fontWeight = FontWeight.Bold)
         }
     }
-}
-
-@Composable
-private fun EmptyState(icon: ImageVector, title: String, message: String) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Icon(
-            icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(64.dp)
-        )
-        Spacer(Modifier.height(16.dp))
-        Text(
-            title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
-    }
-}
-
-private fun faNumber(value: Int): String = faDigits(value.toString())
-
-private fun faDigits(text: String): String =
-    text.map { ch -> if (ch in '0'..'9') '۰' + (ch - '0') else ch }.joinToString("")
-
-private fun formatTime(ms: Long): String {
-    val totalSeconds = (ms / 1000).coerceAtLeast(0)
-    val minutes = totalSeconds / 60
-    val seconds = totalSeconds % 60
-    return faDigits("%d:%02d".format(minutes, seconds))
 }

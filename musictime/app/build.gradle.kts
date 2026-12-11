@@ -18,6 +18,8 @@ android {
 
     buildTypes {
         release {
+            // Test build: signed with the debug key so it installs directly.
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -26,6 +28,15 @@ android {
         }
         debug {
             isDebuggable = true
+        }
+    }
+
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+            isUniversalApk = true
         }
     }
 

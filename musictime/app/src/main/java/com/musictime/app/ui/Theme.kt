@@ -9,40 +9,62 @@ import androidx.compose.ui.graphics.Color
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
+object Pastel {
+    val Pink = Color(0xFFF9C6E8)
+    val PinkDeep = Color(0xFFF2A9D8)
+    val Lavender = Color(0xFFDCD6F7)
+    val Mint = Color(0xFFB9E7C9)
+    val Yellow = Color(0xFFFFE082)
+    val Peach = Color(0xFFFFD3B6)
+    val Sky = Color(0xFFBDE0FE)
+    val Navy = Color(0xFF38507E)
+    val all = listOf(Pink, Lavender, Mint, Yellow, Peach, Sky)
+    fun forIndex(index: Int): Color = all[((index % all.size) + all.size) % all.size]
+    fun forName(name: String): Color = forIndex(name.hashCode())
+}
+
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF0D9488),
+    primary = Color(0xFF38507E),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFCCFBF1),
-    onPrimaryContainer = Color(0xFF04211C),
-    secondary = Color(0xFF0F766E),
+    primaryContainer = Color(0xFFDCD6F7),
+    onPrimaryContainer = Color(0xFF22345A),
+    secondary = Color(0xFFB84A8F),
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFD7F5EE),
-    onSecondaryContainer = Color(0xFF04211C),
-    background = Color(0xFFF7FAF9),
-    onBackground = Color(0xFF10201C),
+    secondaryContainer = Color(0xFFF9C6E8),
+    onSecondaryContainer = Color(0xFF57153F),
+    tertiary = Color(0xFF8A6D00),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFFFE082),
+    onTertiaryContainer = Color(0xFF4A3A00),
+    background = Color(0xFFF3F1FA),
+    onBackground = Color(0xFF1E2A44),
     surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF10201C),
-    surfaceVariant = Color(0xFFE2EFEC),
-    onSurfaceVariant = Color(0xFF3E5751),
-    outline = Color(0xFF8FA8A2)
+    onSurface = Color(0xFF1E2A44),
+    surfaceVariant = Color(0xFFE9E4F8),
+    onSurfaceVariant = Color(0xFF5A6B8C),
+    outline = Color(0xFFB9C2DC)
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFF2DD4BF),
-    onPrimary = Color(0xFF03211C),
-    primaryContainer = Color(0xFF0B3D35),
-    onPrimaryContainer = Color(0xFF99F6E4),
-    secondary = Color(0xFF5EEAD4),
-    onSecondary = Color(0xFF03211C),
-    secondaryContainer = Color(0xFF123B34),
-    onSecondaryContainer = Color(0xFFCCFBF1),
-    background = Color(0xFF0B100F),
-    onBackground = Color(0xFFE6F2EF),
-    surface = Color(0xFF121A18),
-    onSurface = Color(0xFFE6F2EF),
-    surfaceVariant = Color(0xFF1D2A27),
-    onSurfaceVariant = Color(0xFFA7C4BC),
-    outline = Color(0xFF4A615B)
+    primary = Color(0xFFAFC4F5),
+    onPrimary = Color(0xFF16264A),
+    primaryContainer = Color(0xFF2A3766),
+    onPrimaryContainer = Color(0xFFDCE6FF),
+    secondary = Color(0xFFF2A9D8),
+    onSecondary = Color(0xFF57153F),
+    secondaryContainer = Color(0xFF5C2A4A),
+    onSecondaryContainer = Color(0xFFFBDDF0),
+    tertiary = Color(0xFFFFE082),
+    onTertiary = Color(0xFF4A3A00),
+    tertiaryContainer = Color(0xFF5A4A12),
+    onTertiaryContainer = Color(0xFFFFF0C2),
+    background = Color(0xFF12172B),
+    onBackground = Color(0xFFE8ECFA),
+    surface = Color(0xFF1B2240),
+    onSurface = Color(0xFFE8ECFA),
+    surfaceVariant = Color(0xFF232C52),
+    onSurfaceVariant = Color(0xFFAFBADB),
+    outline = Color(0xFF46548A)
 )
 
 @Composable

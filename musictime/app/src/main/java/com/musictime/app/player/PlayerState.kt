@@ -71,9 +71,21 @@ class PlayerState {
                 )
                 .build()
         }
+        queueSongIds = songs.map { it.id }
         p.setMediaItems(items, startIndex, 0L)
         p.prepare()
         p.play()
+        refresh()
+    }
+
+    var queueSongIds by mutableStateOf<List<Long>>(emptyList())
+        private set
+
+    fun playShuffled(songs: List<Song>) {
+        if (songs.isEmpty()) return
+        val shuffled = songs.shuffled()
+        playQueue(shuffled, 0)
+        player?.shuffleModeEnabled = true
         refresh()
     }
 
