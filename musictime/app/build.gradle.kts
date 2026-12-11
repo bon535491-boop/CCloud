@@ -7,6 +7,7 @@ plugins {
 android {
     namespace = "com.musictime.app"
     compileSdk = 35
+    buildToolsVersion = "35.0.1"
 
     defaultConfig {
         applicationId = "com.musictime.app"
